@@ -1,0 +1,13 @@
+name: multiview
+channels:
+  - defaults
+dependencies:
+  - python=3.10
+  - pip
+  - pip:
+      - opencv-contrib-python
+      - numpy
+      - scipy
+      - pyyaml
+      - matplotlib
+      - Pillow
