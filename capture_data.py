@@ -1,13 +1,13 @@
 """
-Dual-camera MP4 video recording.
+Dual-camera video recording (MJPG / per-frame compression).
 
 Full sensor FOV (2448x2048) captured, SDK color-converted, resized to
-1024x1024, and written to MP4 in a dedicated thread per camera.
+1024x1024, and written to AVI (MJPG) in a dedicated thread per camera.
 
 Usage:
     python capture_data.py --session mydata
     python capture_data.py --session mydata --duration 30
-    python capture_data.py --session mydata --exposure 15000
+    python capture_data.py --session mydata --exposure 10000
     python capture_data.py --session mydata --size 1024
 """
 
@@ -25,8 +25,8 @@ from camera_manager import DualCameraManager
 SENSOR_W, SENSOR_H = 2448, 2048
 
 
-class Mp4Recorder(threading.Thread):
-    """Grab full-sensor BGR frames, resize, write to MP4."""
+class VideoRecorder(threading.Thread):
+    """Grab full-sensor BGR frames, resize, write to AVI (MJPG)."""
 
     def __init__(self, camera, video_path, fps, out_size=1024):
         super().__init__(daemon=True)
@@ -47,7 +47,7 @@ class Mp4Recorder(threading.Thread):
         self._cnt = 0
 
     def run(self):
-        fourcc = cv2.VideoWriter_fourcc(*"mp4v")
+        fourcc = cv2.VideoWriter_fourcc(*"MJPG")
         sz = (self.out_size, self.out_size)
         writer = cv2.VideoWriter(self.video_path, fourcc, self.fps, sz)
         if not writer.isOpened():
@@ -94,7 +94,7 @@ class Mp4Recorder(threading.Thread):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Dual-camera MP4 recording")
+    parser = argparse.ArgumentParser(description="Dual-camera MJPG recording")
     parser.add_argument("--config", default="config.yaml")
     parser.add_argument("--session", default=None)
     parser.add_argument("--fps", type=float, default=20)
@@ -113,8 +113,8 @@ def main():
     base_dir = os.path.join(cfg["capture"]["output_dir"], session_name)
     ensure_dirs(base_dir)
 
-    cam0_mp4 = os.path.join(base_dir, "cam0.mp4")
-    cam1_mp4 = os.path.join(base_dir, "cam1.mp4")
+    cam0_vid = os.path.join(base_dir, "cam0.avi")
+    cam1_vid = os.path.join(base_dir, "cam1.avi")
 
     manager = DualCameraManager(
         cam0_sn=cam_cfg["cam0"]["serial_number"],
@@ -140,13 +140,13 @@ def main():
         sh, sw = test_img.shape[:2]
         print(f"Sensor: {sw}x{sh} -> resize to {args.size}x{args.size}")
 
-        rec0 = Mp4Recorder(manager.cam0, cam0_mp4, args.fps, args.size)
-        rec1 = Mp4Recorder(manager.cam1, cam1_mp4, args.fps, args.size)
+        rec0 = VideoRecorder(manager.cam0, cam0_vid, args.fps, args.size)
+        rec1 = VideoRecorder(manager.cam1, cam1_vid, args.fps, args.size)
         rec0.start()
         rec1.start()
         time.sleep(0.3)
 
-        print(f"\n=== MP4 Recording ===")
+        print(f"\n=== MJPG Recording ===")
         print(f"Session:  {session_name}")
         print(f"Output:   {base_dir}")
         print(f"FPS:      {args.fps}  |  Exposure: {exposure}us")
@@ -229,7 +229,7 @@ def main():
         "session": session_name,
         "cameras": cfg["cameras"],
         "camera_params": {**cfg["camera_params"], "exposure_time": exposure},
-        "format": "mp4",
+        "format": "avi_mjpg",
         "sensor_full_size": [SENSOR_W, SENSOR_H],
         "output_size": [args.size, args.size],
         "scale_x": scale_x,
@@ -237,8 +237,8 @@ def main():
         "target_fps": args.fps,
         "total_frames_cam0": rec0.frame_count,
         "total_frames_cam1": rec1.frame_count,
-        "cam0_video": "cam0.mp4",
-        "cam1_video": "cam1.mp4",
+        "cam0_video": "cam0.avi",
+        "cam1_video": "cam1.avi",
         "cam0_timestamps": rec0.timestamps,
         "cam1_timestamps": rec1.timestamps,
     }
@@ -247,12 +247,12 @@ def main():
     with open(meta_path, "w", encoding="utf-8") as f:
         json.dump(metadata, f, indent=2, ensure_ascii=False)
 
-    sz0 = os.path.getsize(cam0_mp4) / 1024 / 1024
-    sz1 = os.path.getsize(cam1_mp4) / 1024 / 1024
+    sz0 = os.path.getsize(cam0_vid) / 1024 / 1024
+    sz1 = os.path.getsize(cam1_vid) / 1024 / 1024
 
     print(f"\n=== Recording Complete ===")
-    print(f"cam0: {rec0.frame_count} frames, {sz0:.1f}MB -> {cam0_mp4}")
-    print(f"cam1: {rec1.frame_count} frames, {sz1:.1f}MB -> {cam1_mp4}")
+    print(f"cam0: {rec0.frame_count} frames, {sz0:.1f}MB -> {cam0_vid}")
+    print(f"cam1: {rec1.frame_count} frames, {sz1:.1f}MB -> {cam1_vid}")
     print(f"Metadata: {meta_path}")
     print(f"\nNext: python export_gps_plus.py --session {session_name}")
 

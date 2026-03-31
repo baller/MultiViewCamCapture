@@ -1,6 +1,6 @@
 # 双目工业相机多视角数据采集系统
 
-基于两台海康威视 MV-CS050-10GC 工业相机的多视角同步数据采集系统。完成相机内参/外参标定后，可以录制同步 MP4 视频，并导出为 GPS+ 数据集格式，用于新视角合成等下游任务的训练数据。
+基于两台海康威视 MV-CS050-10GC 工业相机的多视角同步数据采集系统。完成相机内参/外参标定后，可以录制同步视频（MJPG 编码），导出时自动进行立体极线矫正和时间戳对齐，生成 GPS+ 数据集格式，用于新视角合成等下游任务的训练数据。
 
 ---
 
@@ -15,8 +15,8 @@
   - [Step 0: 测试相机连接](#step-0-测试相机连接)
   - [Step 1: 内参标定](#step-1-内参标定)
   - [Step 2: 外参标定（双目标定）](#step-2-外参标定双目标定)
-  - [Step 3: 录制 MP4 视频](#step-3-录制-mp4-视频)
-  - [Step 4: 导出 GPS+ 数据集](#step-4-导出-gps-数据集)
+  - [Step 3: 录制视频](#step-3-录制视频)
+  - [Step 4: 导出 GPS+ 数据集（极线矫正 + 时间戳对齐）](#step-4-导出-gps-数据集极线矫正--时间戳对齐)
 - [GPS+ 输出格式详解](#gps-输出格式详解)
 - [配置文件说明](#配置文件说明)
 - [常见问题](#常见问题)
@@ -129,8 +129,8 @@ d:\liangsifangFiles\
 ├── test_cameras.py             ← Step 0: 相机连接测试
 ├── calibrate_intrinsic.py      ← Step 1: 单目内参标定
 ├── calibrate_stereo.py         ← Step 2: 双目外参标定
-├── capture_data.py             ← Step 3: 双目 MP4 视频录制
-├── export_gps_plus.py          ← Step 4: 导出 GPS+ 数据集格式
+├── capture_data.py             ← Step 3: 双目视频录制（MJPG 编码）
+├── export_gps_plus.py          ← Step 4: 导出 GPS+（极线矫正 + 时间戳对齐）
 ├── MvImport/                   ← 海康 MVS SDK Python 接口（勿修改）
 ├── calibration_data/           ← 标定数据（运行标定后生成）
 │   ├── cam0/                   ← cam0 内参标定图像
@@ -143,10 +143,10 @@ d:\liangsifangFiles\
 │       └── stereo_calibration.json
 └── captured_data/              ← 录制数据（运行录制后生成）
     └── <session_name>/
-        ├── cam0.mp4
-        ├── cam1.mp4
-        ├── metadata.json
-        └── gps_plus/           ← 导出的 GPS+ 数据集
+        ├── cam0.avi            ← MJPG 编码视频
+        ├── cam1.avi
+        ├── metadata.json       ← 含每帧时间戳，用于帧对齐
+        └── gps_plus/           ← 导出的 GPS+ 数据集（极线矫正后）
 ```
 
 ---
@@ -294,9 +294,9 @@ R 接近单位矩阵说明两台相机方向几乎一致；T 的第一个分量�
 
 ---
 
-### Step 3: 录制 MP4 视频
+### Step 3: 录制视频
 
-使用两台相机同步录制 MP4 视频。全传感器 2448×2048 采集，经 SDK 颜色转换后缩放至 1024×1024 保存。
+使用两台相机同步录制视频（MJPG 编码，逐帧独立压缩）。全传感器 2448×2048 采集，经 SDK 颜色转换后缩放至 1024×1024 保存为 AVI 文件。每帧记录时间戳，用于后续帧对齐。
 
 > **前提**：已完成 Step 1 和 Step 2 的标定。
 
@@ -314,6 +314,16 @@ python capture_data.py --session my_recording --duration 30
 | `--exposure` | 0 | 曝光时间（微秒），0 表示使用 config.yaml 中的值 |
 | `--size` | 1024 | 输出正方形尺寸 |
 
+**曝光建议：**
+
+| 场景 | 建议曝光 | 说明 |
+|------|----------|------|
+| 静物/慢速 | 20000 (20ms) | 默认值，画面亮度充足 |
+| 人体动作 | 10000 (10ms) | `--exposure 10000`，减少运动模糊 |
+| 快速运动 | 5000 (5ms) | `--exposure 5000`，需要更亮的灯光 |
+
+> 曝光越短运动越清晰，但画面越暗，需要增加照明补偿。
+
 **操作方法：**
 
 1. 运行命令后会出现双路预览窗口
@@ -328,7 +338,7 @@ python capture_data.py --session my_recording --duration 30
 ```
 Sensor: 2448x2048 -> resize to 1024x1024
 
-=== MP4 Recording ===
+=== MJPG Recording ===
 Session:  my_recording
 Output:   captured_data\my_recording
 FPS:      20.0  |  Exposure: 20000.0us
@@ -340,8 +350,8 @@ SPACE=start/stop | Q=quit
   [REC STOP] 30.1s, 13.9fps, cam0=418 cam1=418
 
 === Recording Complete ===
-cam0: 418 frames, 152.3MB -> captured_data\my_recording\cam0.mp4
-cam1: 418 frames, 148.7MB -> captured_data\my_recording\cam1.mp4
+cam0: 418 frames, 152.3MB -> captured_data\my_recording\cam0.avi
+cam1: 418 frames, 148.7MB -> captured_data\my_recording\cam1.avi
 Metadata: captured_data\my_recording\metadata.json
 
 Next: python export_gps_plus.py --session my_recording
@@ -351,9 +361,14 @@ Next: python export_gps_plus.py --session my_recording
 
 ---
 
-### Step 4: 导出 GPS+ 数据集
+### Step 4: 导出 GPS+ 数据集（极线矫正 + 时间戳对齐）
 
-将录制的视频转换为 GPS+ 格式的训练数据集。
+将录制的视频转换为 GPS+ 格式的训练数据集。导出时自动执行：
+
+1. **时间戳对齐**：匹配两相机同一时刻拍摄的帧，丢弃无法对齐的帧
+2. **去畸变**：使用标定的畸变系数去除镜头畸变
+3. **极线矫正**：对齐两视图的极线为水平方向（参考 GPS+ step_0rect.py）
+4. **掩码生成**：标记矫正后有效像素区域（非全白，边缘黑色区域为无效）
 
 ```bash
 python export_gps_plus.py --session my_recording
@@ -369,6 +384,8 @@ python export_gps_plus.py --session my_recording
 | `--start` | 0 | 起始帧号 |
 | `--end` | 0（全部） | 结束帧号，0 表示所有帧 |
 | `--step` | 1 | 帧采样间隔（如 2 表示每隔一帧取一帧） |
+| `--no-rectify` | - | 跳过极线矫正（仅导出原始帧） |
+| `--max-dt` | 0（自动） | 帧对齐最大时间差（ms），0 = 半帧间隔 |
 
 **示例：只导出第 100~200 帧，每隔 2 帧取一帧**
 
@@ -379,24 +396,28 @@ python export_gps_plus.py --session my_recording --start 100 --end 200 --step 2
 **预期输出：**
 
 ```
+Timestamp alignment: 415 matched pairs (cam0=418, cam1=418, max_dt=25ms)
+  dt stats: avg=3.2ms, max=18ms, min=0ms
+  3 frames dropped (timestamp mismatch > 25ms)
+
 === Export to GPS+ format ===
 Session:     my_recording
-Format:      mp4
+Format:      avi_mjpg
 Output size: 1024x1024
-Scale:       x=0.4183 y=0.5000
-Frames:      [0, 418) step=1
+Rectify:     YES
+Pairs:       415 (start=0, step=1)
 Output:      captured_data\my_recording\gps_plus
 
   50 frames exported...
-  100 frames exported...
   ...
 
 === Export Complete ===
-Frames exported: 418
+Frames exported: 415
+Rectified:   YES
 Output:      captured_data\my_recording\gps_plus
-  img/       418 x 2 images (1024x1024)
-  mask/      418 x 2 masks
-  parameter/ 418 x (cameras.json + 0_1.json)
+  img/       415 x 2 images (1024x1024)
+  mask/      415 x 2 masks
+  parameter/ 415 x 0_1.json
   calibration_full.json
 ```
 
@@ -408,38 +429,42 @@ Output:      captured_data\my_recording\gps_plus
 
 ```
 gps_plus/
-├── calibration_full.json          ← 全局相机标定信息
+├── calibration_full.json          ← 全局相机标定信息（矫正后参数）
 ├── img/
 │   ├── my_recording_0000/
-│   │   ├── 0.jpg                  ← cam0 图像（1024×1024）
-│   │   └── 1.jpg                  ← cam1 图像（1024×1024）
+│   │   ├── 0.jpg                  ← cam0 图像（1024×1024，已极线矫正）
+│   │   └── 1.jpg                  ← cam1 图像（1024×1024，已极线矫正）
 │   ├── my_recording_0001/
 │   │   ├── 0.jpg
 │   │   └── 1.jpg
 │   └── ...
 ├── mask/
 │   ├── my_recording_0000/
-│   │   ├── 0.jpg                  ← cam0 掩码（全白 = 全部有效）
+│   │   ├── 0.jpg                  ← cam0 掩码（白色=有效像素，黑色=矫正后无效区域）
 │   │   └── 1.jpg                  ← cam1 掩码
 │   └── ...
 └── parameter/
     ├── my_recording_0000/
-    │   ├── cameras.json            ← 该帧的相机参数
-    │   └── 0_1.json                ← cam0-cam1 对的参数
+    │   └── 0_1.json                ← cam0-cam1 立体对参数
     └── ...
 ```
 
+矫正后的图像对具有以下特性：
+- 两视图的极线严格水平对齐（同一 3D 点在两张图的 y 坐标相同）
+- 镜头畸变已去除
+- 每对帧已通过时间戳对齐，确保是同一时刻拍摄
+
 ### calibration_full.json
 
-每台相机一个条目（以序列号为 key），包含：
+每台相机一个条目（以序列号为 key），矫正后参数：
 
 ```json
 {
     "DA9728577": {
         "K": [fx, 0, cx, 0, fy, cy, 0, 0, 1],
-        "R": [1, 0, 0, 0, 1, 0, 0, 0, 1],
-        "T": [0, 0, 0],
-        "distCoeff": [k1, k2, p1, p2, k3],
+        "R": [...],
+        "T": [...],
+        "distCoeff": [0, 0, 0, 0, 0],
         "imgSize": [1024, 1024],
         "rectifyAlpha": 0.0
     },
@@ -447,43 +472,31 @@ gps_plus/
         "K": [...],
         "R": [...],
         "T": [tx, ty, tz],
-        "distCoeff": [...],
+        "distCoeff": [0, 0, 0, 0, 0],
         "imgSize": [1024, 1024],
         "rectifyAlpha": 0.0
     }
 }
 ```
 
-- cam0 的 R 为单位矩阵、T 为零向量（作为世界坐标系参考）
-- cam1 的 R、T 为双目标定得到的相对位姿
-- K 是已经按缩放比例调整过的内参（适配 1024×1024 输出分辨率）
+- 矫正后 `distCoeff` 为全零（图像已去畸变）
+- K、R、T 为矫正后的参数，与 `0_1.json` 中一致
 
-### cameras.json（每帧）
+### 0_1.json（每帧的 cam0-cam1 立体对）
 
 ```json
 {
-    "0": {
-        "intrinsic": [[fx, 0, cx], [0, fy, cy], [0, 0, 1]],
-        "extrinsic": [[r11, r12, r13, tx], [r21, r22, r23, ty], [r31, r32, r33, tz]]
-    },
-    "1": { ... },
+    "intr0": [[fx, 0, cx], [0, fy, cy], [0, 0, 1]],
+    "intr1": [[fx, 0, cx], [0, fy, cy], [0, 0, 1]],
+    "extr0": [[r11, r12, r13, tx], [r21, r22, r23, ty], [r31, r32, r33, tz]],
+    "extr1": [[...], [...], [...]],
     "Tf_x": <float>
 }
 ```
 
-- `intrinsic`：3×3 内参矩阵
-- `extrinsic`：3×4 外参矩阵 [R|T]
-- `Tf_x`：基线距离 × 焦距（用于立体匹配）
-
-### 0_1.json（每帧的 cam0-cam1 对）
-
-```json
-{
-    "intr0": [[...]], "intr1": [[...]],
-    "extr0": [[...]], "extr1": [[...]],
-    "Tf_x": <float>
-}
-```
+- `intr0/intr1`：矫正后的 3x3 内参矩阵
+- `extr0/extr1`：矫正后的 3x4 外参矩阵 [R|T]（`new_extr = R_rect @ old_extr`）
+- `Tf_x`：`P1[0,3]`，即焦距 x 基线距离（用于立体匹配深度计算）
 
 ---
 
@@ -506,7 +519,7 @@ host:
   ip: "192.168.10.10"            # 主机 IP
 
 camera_params:
-  exposure_time: 20000           # 曝光时间（微秒），建议 15000~30000
+  exposure_time: 20000           # 曝光时间（微秒），运动场景建议 10000 或更低
   gain: 0.0                      # 增益（0 表示不增益，减少噪声）
   packet_size: 8164              # GigE 网络包大小（由 SDK 自动优化）
 
@@ -576,18 +589,29 @@ capture:
 - 每张图检测到的标记数应 ≥ 6 个
 - 重新拍摄并标定
 
-### Q5: 颜色不正确（偏红/偏绿）
+### Q5: 录制画面有运动拖影/鬼影
+
+**原因**：
+- 曝光时间过长（如 30ms），运动物体产生运动模糊
+- 旧版本使用 `mp4v` 编解码器的帧间压缩会加剧运动区域伪影
+
+**解决**：
+- 降低曝光时间：`--exposure 10000`（10ms）甚至 `--exposure 5000`（5ms）
+- 增加场景照明以补偿短曝光导致的画面变暗
+- 确保使用最新版 `capture_data.py`（已切换为 MJPG 逐帧压缩，无帧间伪影）
+
+### Q6: 颜色不正确（偏红/偏绿）
 
 本系统在录制时使用 SDK 进行 Bayer 到 BGR 的颜色转换，能自动保证正确颜色。如果在自定义脚本中进行原始 Bayer 解码，需使用 `camera_manager.py` 中的 `detect_bayer_code()` 方法检测正确的 OpenCV Bayer 模式。
 
-### Q6: DLL 加载失败 / MvCameraControl.dll 找不到
+### Q7: DLL 加载失败 / MvCameraControl.dll 找不到
 
 **解决**：
 1. 确认已安装海康 MVS 客户端软件
 2. 检查 `C:\Program Files (x86)\Common Files\MVS\Runtime\Win64_x64\` 目录是否存在
 3. 如果安装路径不同，修改 `camera_manager.py` 顶部的 `_runtime_dirs` 列表
 
-### Q7: `conda activate multiview` 报错
+### Q8: `conda activate multiview` 报错
 
 如果在 PowerShell 中激活失败：
 

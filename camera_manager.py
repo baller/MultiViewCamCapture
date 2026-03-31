@@ -86,6 +86,21 @@ class HikCamera:
             if pkt > 0:
                 self.cam.MV_CC_SetIntValue("GevSCPSPacketSize", pkt)
 
+            # Enable packet resend — recovers lost GigE packets that cause
+            # horizontal stripe artifacts.  The official MVS client enables
+            # this by default; without it, any packet loss shows up as
+            # corrupted image rows.
+            self.cam.MV_GIGE_SetResend(1, 100, 50)
+            self.cam.MV_GIGE_SetResendMaxRetryTimes(50)
+            self.cam.MV_GIGE_SetResendTimeInterval(10)
+
+            # Inter-packet delay (GevSCPD) — adds a small gap between
+            # consecutive packets to reduce collisions when multiple cameras
+            # share the same 1 GbE link.  Unit is timestamp ticks (~8 ns
+            # each on most GigE NICs).  4000 ticks ≈ 32 µs.
+            self.cam.MV_CC_SetIntValue("GevSCPD", 8000)
+
+        self.cam.MV_CC_SetImageNodeNum(5)
         self.cam.MV_CC_SetFloatValue("ExposureTime", float(exposure_time))
         self.cam.MV_CC_SetFloatValue("Gain", float(gain))
 
