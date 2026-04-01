@@ -90,8 +90,8 @@ python -c "import cv2; print('OpenCV', cv2.__version__); import numpy; print('Nu
 | 设备 | IP 地址 |
 |------|---------|
 | 主机（本机） | 192.168.10.10 |
-| cam0（相机 0） | 192.168.10.12 |
-| cam1（相机 1） | 192.168.10.11 |
+| cam0（相机 0） | 169.254.144.3 |
+| cam1（相机 1） | 169.254.197.2 |
 
 ### 配置步骤
 
@@ -102,13 +102,13 @@ python -c "import cv2; print('OpenCV', cv2.__version__); import numpy; print('Nu
 
 2. **设置相机 IP**
    - 打开海康 MVS 客户端，搜索设备
-   - 分别右键相机 → `修改 IP` → 设置为 `192.168.10.12` 和 `192.168.10.11`
+   - 分别右键相机 → `修改 IP` → 设置为 `169.254.144.3` 和 `169.254.197.2`
 
 3. **验证网络连通**
 
    ```bash
-   ping 192.168.10.11
-   ping 192.168.10.12
+   ping 169.254.197.2
+   ping 169.254.144.3
    ```
 
    确保两台相机都能 ping 通（延迟通常 < 1ms）。
@@ -296,7 +296,7 @@ R 接近单位矩阵说明两台相机方向几乎一致；T 的第一个分量�
 
 ### Step 3: 录制视频
 
-使用两台相机同步录制视频（MJPG 编码，逐帧独立压缩）。全传感器 2448×2048 采集，经 SDK 颜色转换后缩放至 1024×1024 保存为 AVI 文件。每帧记录时间戳，用于后续帧对齐。
+使用两台相机同步录制视频（MJPG 编码，逐帧独立压缩）。默认 **全分辨率 2448×2048** 采集（经 SDK 转 BGR），**不做缩放**；可选 `--size N` 再缩放到 N×N。**采集线程**负责取流（及可选缩放），**写入线程**从队列取帧做 MJPG 写盘。每帧记录时间戳，用于后续帧对齐。
 
 > **前提**：已完成 Step 1 和 Step 2 的标定。
 
@@ -310,9 +310,10 @@ python capture_data.py --session my_recording --duration 30
 |------|--------|------|
 | `--session` | 当前时间戳 | 录制会话名称（用于创建子目录） |
 | `--duration` | 0（手动） | 自动录制时长（秒），0 为手动控制 |
-| `--fps` | 20 | 目标帧率 |
+| `--fps` | 24 | 目标帧率（5MP + 单路千兆时 MVS 约 23 fps 为带宽上限） |
 | `--exposure` | 0 | 曝光时间（微秒），0 表示使用 config.yaml 中的值 |
-| `--size` | 1024 | 输出正方形尺寸 |
+| `--size` | 0 | `0` = 全传感器、不缩放（默认）；`N>0` 时输出 N×N |
+| `--profile` | 关 | 每 100 帧打印 grab/缩放或拷贝/MJPG 写入各阶段耗时（ms/帧） |
 
 **曝光建议：**
 
@@ -336,18 +337,19 @@ python capture_data.py --session my_recording --duration 30
 **预期输出：**
 
 ```
-Sensor: 2448x2048 -> resize to 1024x1024
+Sensor: 2448x2048 -> full 2448x2048 (no resize)
 
 === MJPG Recording ===
 Session:  my_recording
 Output:   captured_data\my_recording
-FPS:      20.0  |  Exposure: 20000.0us
-Size:     1024x1024
+FPS:      24.0  |  Exposure: 20000.0us
+Size:     2448x2048
+GigE:     GevSCPD=0, ImageNodeNum=15, encode_queue=10
 
 SPACE=start/stop | Q=quit
 
   [REC START]
-  [REC STOP] 30.1s, 13.9fps, cam0=418 cam1=418
+  [REC STOP] 30.1s, pair~20.5fps (avg/eye 20.6), cam0=618 cam1=617
 
 === Recording Complete ===
 cam0: 418 frames, 152.3MB -> captured_data\my_recording\cam0.avi
@@ -357,7 +359,10 @@ Metadata: captured_data\my_recording\metadata.json
 Next: python export_gps_plus.py --session my_recording
 ```
 
-> **关于帧率**：由于两台 500 万像素相机共享 1Gbps 千兆网络带宽，实际帧率通常在 **13~14 fps** 左右。如需更高帧率，可使用 `--size 512` 减小分辨率，或使用 2.5GbE / 10GbE 网络。
+> **关于帧率**：
+> - **两台相机共用一根千兆上行**（经交换机汇总）时，全幅面原始数据约 **12~14 fps** 为带宽上限。
+> - **每台相机独占千兆口**时，单路可达约 **23 fps**（与 MVS 一致）；本程序若仍明显偏低，多为 **CPU（缩放+MJPG）或内存不足**；已用 **独立写盘线程、可调 `image_node_num` / `GevSCPD` / `encode_queue_size`** 缓解。可加 `--profile` 查看各阶段耗时。
+> - 更高帧率：2.5GbE / 10GbE，或 `--size 512` 缩小录制、ROI 减数据量（全分辨率 MJPG 更吃 CPU/磁盘）。
 
 ---
 
@@ -393,7 +398,7 @@ python export_gps_plus.py --session my_recording
 python export_gps_plus.py --session my_recording --start 100 --end 200 --step 2
 ```
 
-**预期输出：**
+**预期输出：**（图中分辨率与当次录制的 `metadata.json` 里 `output_size` 一致；全分辨率录制时为 2448×2048，以下示例仍用 1024 便于对照旧数据。）
 
 ```
 Timestamp alignment: 415 matched pairs (cam0=418, cam1=418, max_dt=25ms)
@@ -432,8 +437,8 @@ gps_plus/
 ├── calibration_full.json          ← 全局相机标定信息（矫正后参数）
 ├── img/
 │   ├── my_recording_0000/
-│   │   ├── 0.jpg                  ← cam0 图像（1024×1024，已极线矫正）
-│   │   └── 1.jpg                  ← cam1 图像（1024×1024，已极线矫正）
+│   │   ├── 0.jpg                  ← cam0 图像（尺寸同录制 output_size，已极线矫正）
+│   │   └── 1.jpg                  ← cam1 图像（同上）
 │   ├── my_recording_0001/
 │   │   ├── 0.jpg
 │   │   └── 1.jpg
@@ -508,11 +513,11 @@ gps_plus/
 cameras:
   cam0:
     serial_number: "DA9728577"   # cam0 序列号（在 MVS 客户端中查看）
-    ip: "192.168.10.12"          # cam0 IP 地址
+    ip: "169.254.144.3"          # cam0 IP 地址
     name: "cam0"
   cam1:
     serial_number: "DA9728544"   # cam1 序列号
-    ip: "192.168.10.11"          # cam1 IP 地址
+    ip: "169.254.197.2"          # cam1 IP 地址
     name: "cam1"
 
 host:
@@ -522,6 +527,8 @@ camera_params:
   exposure_time: 20000           # 曝光时间（微秒），运动场景建议 10000 或更低
   gain: 0.0                      # 增益（0 表示不增益，减少噪声）
   packet_size: 8164              # GigE 网络包大小（由 SDK 自动优化）
+  gev_scpd: 0                    # 包间隔；独立网口可 0，多机共上行可加大（如 4000~8000）
+  image_node_num: 15             # SDK 缓冲帧数，过小易在编码抖动时掉帧
 
 board:
   type: "gridboard"              # 标定板类型（AprilTag GridBoard）
@@ -539,6 +546,7 @@ capture:
   output_dir: "captured_data"    # 录制数据存储目录
   image_format: "png"            # 标定图像格式
   preview_scale: 0.5             # 预览窗口缩放
+  encode_queue_size: 10          # 每路 MJPG 写入队列深度
 ```
 
 ### 如果更换了相机
@@ -568,18 +576,21 @@ capture:
 
 **排查步骤**：
 1. 确认网线连接正常，交换机指示灯亮起
-2. `ping 192.168.10.11` 和 `ping 192.168.10.12` 是否通
+2. `ping 169.254.197.2` 和 `ping 169.254.144.3` 是否通
 3. 检查主机网卡 IP 是否设置为 `192.168.10.10`
 4. 确认 `config.yaml` 中序列号正确（在 MVS 客户端查看）
 
-### Q3: 帧率只有 13~14 fps，达不到 20 fps
+### Q3: 帧率偏低（约 13 fps 或低于 MVS）
 
-**原因**：两台 500 万像素（2448×2048）相机以 BayerRG8 格式通过 1Gbps 网络传输，单帧约 5MB，两台共享时约 10MB/帧，1Gbps ≈ 125MB/s，理论极限约 12.5fps。
+**常见原因**：
+1. **网络**：两台 5MP 相机 **共用一根千兆上行** 时，约 10MB/帧，理论约 **12~13 fps**。MVS 显示 **单路 ~23 fps** 说明 **独占千兆** 时链路足够。
+2. **本程序相对 MVS**：每帧还有 **BGR 转换、（可选）缩放、MJPG 写盘**；若 CPU/内存不足，会低于 MVS。可用 **`python capture_data.py --profile`** 看各阶段耗时。
+3. **配置**：默认已把 **`gev_scpd`**（独立网口建议 0）、**`image_node_num`**（如 15）、**`encode_queue_size`** 写入 `config.yaml`，可按环境微调。
 
 **缓解方案**：
-- 升级到 2.5GbE 或 10GbE 网卡和交换机
-- 减小录制尺寸：`--size 512`
-- 如果不需要全传感器画面，可以在代码中启用 ROI 裁切减少数据量
+- 每台相机独立千兆口；或升级到 2.5GbE / 10GbE
+- 加内存、关闭无关软件；`--size 512` 或 ROI
+- 共上行时适当增大 `camera_params.gev_scpd`，减少多机抢包
 
 ### Q4: 标定重投影误差过大（> 1.0 px）
 

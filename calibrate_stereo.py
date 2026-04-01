@@ -14,7 +14,7 @@ import cv2
 import numpy as np
 
 from utils import (
-    load_config, ensure_dirs, get_board_and_detector,
+    load_config, ensure_dirs, get_board_and_detector, get_camera_stream_params,
     detect_board_centers, draw_board_detection,
     save_calibration, load_calibration, preview_stereo,
 )
@@ -203,11 +203,14 @@ def main():
 
     if not args.from_files:
         cam_cfg = cfg["cameras"]
+        gev_scpd, image_node_num = get_camera_stream_params(cfg)
         manager = DualCameraManager(
             cam0_sn=cam_cfg["cam0"]["serial_number"],
             cam1_sn=cam_cfg["cam1"]["serial_number"],
             exposure_time=cfg["camera_params"]["exposure_time"],
             gain=cfg["camera_params"]["gain"],
+            gev_scpd=gev_scpd,
+            image_node_num=image_node_num,
         )
         with manager:
             capture_stereo_images(

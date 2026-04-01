@@ -68,7 +68,8 @@ class HikCamera:
         return False
 
     def open(self, device_list: MV_CC_DEVICE_INFO_LIST,
-             exposure_time: float = 30000, gain: float = 0.0):
+             exposure_time: float = 30000, gain: float = 0.0,
+             gev_scpd: int = 8000, image_node_num: int = 5):
         if not self._find_device(device_list):
             raise RuntimeError(f"[{self.name}] Device SN={self.serial_number} not found")
 
@@ -94,13 +95,11 @@ class HikCamera:
             self.cam.MV_GIGE_SetResendMaxRetryTimes(50)
             self.cam.MV_GIGE_SetResendTimeInterval(10)
 
-            # Inter-packet delay (GevSCPD) — adds a small gap between
-            # consecutive packets to reduce collisions when multiple cameras
-            # share the same 1 GbE link.  Unit is timestamp ticks (~8 ns
-            # each on most GigE NICs).  4000 ticks ≈ 32 µs.
-            self.cam.MV_CC_SetIntValue("GevSCPD", 8000)
+            # Inter-packet delay (GevSCPD) — reduces collisions when multiple
+            # cameras share one uplink; use 0 on dedicated NICs per camera.
+            self.cam.MV_CC_SetIntValue("GevSCPD", int(gev_scpd))
 
-        self.cam.MV_CC_SetImageNodeNum(5)
+        self.cam.MV_CC_SetImageNodeNum(int(image_node_num))
         self.cam.MV_CC_SetFloatValue("ExposureTime", float(exposure_time))
         self.cam.MV_CC_SetFloatValue("Gain", float(gain))
 
@@ -344,11 +343,14 @@ class DualCameraManager:
     """Manages two Hikvision cameras."""
 
     def __init__(self, cam0_sn: str, cam1_sn: str,
-                 exposure_time: float = 30000, gain: float = 0.0):
+                 exposure_time: float = 30000, gain: float = 0.0,
+                 gev_scpd: int = 8000, image_node_num: int = 5):
         self.cam0 = HikCamera("cam0", cam0_sn)
         self.cam1 = HikCamera("cam1", cam1_sn)
         self.exposure_time = exposure_time
         self.gain = gain
+        self.gev_scpd = gev_scpd
+        self.image_node_num = image_node_num
         self._device_list = None
 
     def open(self):
@@ -360,8 +362,14 @@ class DualCameraManager:
             raise RuntimeError(f"EnumDevices failed [0x{ret:08x}]")
         print(f"Found {self._device_list.nDeviceNum} device(s)")
 
-        self.cam0.open(self._device_list, self.exposure_time, self.gain)
-        self.cam1.open(self._device_list, self.exposure_time, self.gain)
+        self.cam0.open(
+            self._device_list, self.exposure_time, self.gain,
+            self.gev_scpd, self.image_node_num,
+        )
+        self.cam1.open(
+            self._device_list, self.exposure_time, self.gain,
+            self.gev_scpd, self.image_node_num,
+        )
         print(f"Opened: {self.cam0.name}({self.cam0.serial_number}), "
               f"{self.cam1.name}({self.cam1.serial_number})")
 

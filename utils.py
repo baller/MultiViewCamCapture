@@ -11,6 +11,15 @@ def load_config(config_path: str = "config.yaml") -> dict:
         return yaml.safe_load(f)
 
 
+def get_camera_stream_params(cfg: dict) -> tuple:
+    """GigE tuning from camera_params: (gev_scpd, image_node_num)."""
+    cp = cfg.get("camera_params") or {}
+    return (
+        int(cp.get("gev_scpd", 0)),
+        int(cp.get("image_node_num", 10)),
+    )
+
+
 def ensure_dirs(*dirs):
     for d in dirs:
         os.makedirs(d, exist_ok=True)

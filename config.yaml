@@ -1,20 +1,24 @@
 cameras:
   cam0:
     serial_number: "DA9728577"
-    ip: "192.168.10.12"
+    ip: "169.254.144.3"
     name: "cam0"
   cam1:
     serial_number: "DA9728544"
-    ip: "192.168.10.11"
+    ip: "169.254.197.2"
     name: "cam1"
 
 host:
-  ip: "192.168.10.10"
+  ip: "192.168.1.106"
 
 camera_params:
   exposure_time: 20000     # 微秒
   gain: 0.0
   packet_size: 8164        # GigE 最优包大小，由 SDK 自动探测时可覆盖
+  # 独立网口直连相机时 gev_scpd 可设 0；多相机共用同一交换机上行时可加大（如 4000~8000）
+  gev_scpd: 0
+  # SDK 图像缓冲节点数，过小易在 CPU 编码抖动时掉帧
+  image_node_num: 15
 
 board:
   type: "gridboard"         # AprilTag GridBoard (not ChArUco)
@@ -32,3 +36,5 @@ capture:
   output_dir: "captured_data"
   image_format: "png"      # png / jpg
   preview_scale: 0.5       # 预览窗口缩放比例
+  # MJPG 写入队列深度（每路相机）；采集与编码分线程时可吸收编码耗时尖峰
+  encode_queue_size: 10

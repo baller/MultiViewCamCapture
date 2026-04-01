@@ -5,7 +5,7 @@ import cv2
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from camera_manager import DualCameraManager
-from utils import load_config, ensure_dirs
+from utils import load_config, ensure_dirs, get_camera_stream_params
 
 cfg = load_config("config.yaml")
 cam_cfg = cfg["cameras"]
@@ -14,11 +14,14 @@ print("=" * 50)
 print("Multi-View Capture System - Camera Test")
 print("=" * 50)
 
+gev_scpd, image_node_num = get_camera_stream_params(cfg)
 manager = DualCameraManager(
     cam0_sn=cam_cfg["cam0"]["serial_number"],
     cam1_sn=cam_cfg["cam1"]["serial_number"],
     exposure_time=cfg["camera_params"]["exposure_time"],
     gain=cfg["camera_params"]["gain"],
+    gev_scpd=gev_scpd,
+    image_node_num=image_node_num,
 )
 
 try:
