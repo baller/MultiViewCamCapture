@@ -20,11 +20,12 @@ class Synchronizer:
                      "  ▗▄█▄▖▐▌  ▐▌▐▌   ▗▄█▄▖▐▌  ▐▌▗▄█▄▖  █  ▐▙▄▄▖▗▄▄▞▘▐▙▄▄▖▐▌  ▐▌▗▄▄▞▘▐▙▄▄▖")
 
 
-    def set_net_link(self, net_ip, net_port):
+    def set_net_link(self, net_ip, net_port, local_bind_port=None):
+        """通过网口 UDP 连接同步板（PTP/触发等）。时间同步走网口 SDK 时应使用本方法，而非 set_usb_link。"""
         self.net_ip = net_ip
         self.net_port = net_port
         from .net import NetManager
-        self.net_manager = NetManager(net_ip, net_port)
+        self.net_manager = NetManager(net_ip, net_port, local_bind_port=local_bind_port)
 
     def set_usb_link(self, serial_dev, serial_baud_rate):
         self.serial_dev = serial_dev

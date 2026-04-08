@@ -114,7 +114,7 @@ def process_gps_data(data: Dict):
         "trigger_time_us": data["pps"],
         "time_stamp_us": data["t"]
     }
-    Messenger.pub("gps", json.dumps(gps))
+    Messenger.publish("gps", json.dumps(gps))
 
 def process_log_data(data: Dict):
     if data.get("f") != "log":

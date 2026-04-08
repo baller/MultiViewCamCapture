@@ -6,8 +6,8 @@
 *.Release
 *.Debug
 *.exe
-
-
+/python/captures/
+*/__pycache__/
 cmake-build-*/
 .vscode/
 build/
@@ -19,3 +19,5 @@ log/
 .claude/
 #python
 .venv/
+**/__pycache__/
+

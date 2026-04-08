@@ -1,21 +1,44 @@
-import zmq
+import os
 import threading
+
+import zmq
 
 class Messenger:
     _instance = None
-    def __init__(self, endpoint="tcp://127.0.0.1:4565"):
+
+    def __init__(self, endpoint=None):
+        if endpoint is None:
+            endpoint = os.environ.get("INFINITESENSE_ZMQ_ENDPOINT", "tcp://127.0.0.1:4565")
         self.endpoint = endpoint
-        self.context = zmq.Context()
-        self.publisher = self.context.socket(zmq.PUB)
         self.sub_threads = []
         self.lock = threading.Lock()
+        self.context = None
+        self.publisher = None
+        self._enabled = False
 
+        ctx = zmq.Context()
+        pub = ctx.socket(zmq.PUB)
         try:
-            self.publisher.bind(self.endpoint)
+            pub.bind(self.endpoint)
             print(f"[INFO] Link Net: {self.endpoint}")
+            self.context = ctx
+            self.publisher = pub
+            self._enabled = True
         except zmq.ZMQError as e:
-            print(f"[ERROR] Net initialization error: {e}")
-            self.cleanup()
+            print(
+                f"[ERROR] Net initialization error: {e}\n"
+                f"      （本机 ZMQ 发布端口不可用，已禁用 Messenger；UDP 同步/触发仍正常。"
+                f" 可关闭占用 {endpoint} 的进程或换端口后重启。）"
+            )
+            try:
+                pub.close(linger=0)
+            except Exception:
+                pass
+            try:
+                ctx.term()
+            except Exception:
+                pass
+
         Messenger._instance = self
 
     @classmethod
@@ -26,16 +49,23 @@ class Messenger:
 
     def cleanup(self):
         try:
-            self.publisher.close()
-            self.context.term()
+            if self.publisher is not None:
+                self.publisher.close(linger=0)
+                self.publisher = None
+            if self.context is not None:
+                self.context.term()
+                self.context = None
+            self._enabled = False
             for thread in self.sub_threads:
                 if thread.is_alive():
-                    thread.join()
+                    thread.join(timeout=0.5)
             print("[INFO] Messenger clean up successful")
         except Exception:
             print("[ERROR] Messenger clean up error")
 
     def pub(self, topic: str, metadata: str):
+        if not self._enabled or self.publisher is None:
+            return
         try:
             with self.lock:
                 self.publisher.send_string(topic, zmq.SNDMORE)
@@ -43,7 +73,16 @@ class Messenger:
         except zmq.ZMQError as e:
             print(f"[ERROR] Publish error: {e}")
 
+    @classmethod
+    def publish(cls, topic: str, metadata: str):
+        """与 get_instance().pub 等价的类方法，供模块级调用。"""
+        cls.get_instance().pub(topic, metadata)
+
     def sub(self, topic: str, callback):
+        if not self._enabled or self.context is None:
+            print(f"[WARN] Messenger 未启用，忽略订阅 [{topic}]")
+            return
+
         def run():
             try:
                 subscriber = self.context.socket(zmq.SUB)

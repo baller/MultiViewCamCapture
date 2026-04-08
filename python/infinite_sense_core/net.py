@@ -1,3 +1,7 @@
+"""
+与同步板之间的 **网口 UDP** 通信：PTP 时间同步 JSON、触发/IMU/GPS 等下行解析。
+时间同步若要求「仅网口」时，应使用本模块的 NetManager，勿改用 usb.UsbManager。
+"""
 import json
 import socket
 import struct
@@ -9,13 +13,20 @@ from .times import precise_sleep
 from .ptp import Ptp
 
 class NetManager:
-    def __init__(self, target_ip: str, port: int):
+    def __init__(self, target_ip: str, port: int, local_bind_port: int | None = None):
         self.target_ip = target_ip
         self.port = port
         self.started = False
 
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         self.sock.setblocking(False)
+        # 若同步板向「上位机 IP:固定端口」推送（常见与板端服务端口同为 8888），必须在此端口上 bind，否则 OS 使用随机源端口收不到包。
+        if local_bind_port is not None and int(local_bind_port) > 0:
+            try:
+                self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            except OSError:
+                pass
+            self.sock.bind(("0.0.0.0", int(local_bind_port)))
 
         curr_time = int(time.time() * 1_000_000)
         self.sock.sendto(struct.pack("<Q", curr_time), (self.target_ip, self.port))
@@ -49,21 +60,38 @@ class NetManager:
             except BlockingIOError:
                 precise_sleep(0.001)
                 continue
+            except ConnectionResetError:
+                # Windows: UDP 收到 ICMP 端口不可达等时，recvfrom 可能抛 WinError 10054
+                precise_sleep(0.001)
+                continue
+            except OSError as e:
+                if getattr(e, "winerror", None) == 10054:
+                    precise_sleep(0.001)
+                    continue
+                raise
 
             try:
                 recv_data = data.decode("utf-8")
-                if not recv_data:
-                    continue
-                json_data = json.loads(recv_data)
-            except Exception as e:
-                print(f"[WARN] JSON parse error: {e}")
+            except UnicodeDecodeError as e:
+                print(f"[WARN] UDP 非 UTF-8 文本: {e}")
                 continue
-            # print(json_data)
-            self.ptp.receive_ptp_data(json_data)
-            process_trigger_data(json_data)
-            process_imu_data(json_data)
-            process_gps_data(json_data)
-            process_log_data(json_data)
+            if not recv_data.strip():
+                continue
+            # 单包内可能有多行 JSON（以 \\n 分隔）
+            for line in recv_data.split("\n"):
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    json_data = json.loads(line)
+                except json.JSONDecodeError as e:
+                    print(f"[WARN] JSON parse error: {e}")
+                    continue
+                self.ptp.receive_ptp_data(json_data)
+                process_trigger_data(json_data)
+                process_imu_data(json_data)
+                process_gps_data(json_data)
+                process_log_data(json_data)
 
     def timestamp_synchronization(self):
         while self.started:

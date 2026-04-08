@@ -22,7 +22,7 @@ def image_callback(msg_bytes, size):
 def main():
     synchronizer = Synchronizer()
 
-    synchronizer.set_net_link("192.168.192.188", 8888)
+    synchronizer.set_net_link("192.168.18.15", 8888)
 
     sensor = DemoSensor()
 
