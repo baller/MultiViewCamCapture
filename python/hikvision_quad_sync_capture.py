@@ -2,7 +2,7 @@
 """
 四台海康 GigE 工业相机 + 同步板硬件触发的采集脚本。
 
-默认将每帧保存为 **JPEG**（``--image-format jpg``），目录结构为 ``run_xxx/frame_NNNNNN/<相机IP下划线>.jpg``（四路同一帧序号在同一文件夹）。默认曝光 ``--exposure-us 30000``（微秒）。
+默认将每帧保存为 **JPEG**（``--image-format jpg``），目录结构为 ``run_xxx/frame_NNNNNN/<相机IP下划线>.jpg``（四路同一帧序号在同一文件夹）。默认 ``--jpeg-color-mode rgb``：对 Bayer8 使用 OpenCV 去马赛克后存为 RGB JPEG；Mono8 为三通道灰度图。若偏色或棋盘格，请在 MVS 核对像素格式（Bayer 排列）是否与 ``decode_capture_raw.array_to_rgb_u8`` 中映射一致。默认曝光 ``--exposure-us 30000``（微秒）。
 
 依赖（Windows）:
   1. 安装海康 MVS，确保 MvCameraControl.dll 在 PATH，或把 Runtime 目录加入 PATH。
@@ -323,10 +323,12 @@ def _persist_frame_files(
     pixel_type: int,
     image_format: str,
     jpeg_quality: int,
+    jpeg_color_mode: str = "rgb",
 ) -> List[str]:
     """
     按帧序列落盘：run_root/frame_NNNNNN/<ip_with_underscores>.jpg
     返回相对 run_root 的路径列表（供 meta.media_files）。
+    jpeg_color_mode: rgb=去马赛克/三通道 JPEG；gray=与旧版一致（2D 为 L）。
     """
     sub = f"frame_{frame_index:06d}"
     frame_dir = run_root / sub
@@ -337,14 +339,19 @@ def _persist_frame_files(
 
     if image_format in ("jpg", "both"):
         try:
-            from decode_capture_raw import raw_to_array
+            from decode_capture_raw import array_to_rgb_u8, raw_to_array
             from PIL import Image
 
             meta = {"width": w, "height": h, "pixel_type": pixel_type, "frame_len": plen}
             arr = raw_to_array(meta, rb)
             path = frame_dir / f"{ip_tag}.jpg"
             q = max(1, min(95, int(jpeg_quality)))
-            if arr.ndim == 2:
+            if jpeg_color_mode == "rgb":
+                rgb = array_to_rgb_u8(arr, int(pixel_type))
+                Image.fromarray(rgb, mode="RGB").save(
+                    path, quality=q, subsampling=0, optimize=True
+                )
+            elif arr.ndim == 2:
                 Image.fromarray(arr, mode="L").save(
                     path, quality=q, subsampling=0, optimize=True
                 )
@@ -387,6 +394,7 @@ def _grab_worker(
     meta_lock: threading.Lock,
     image_format: str,
     jpeg_quality: int,
+    jpeg_color_mode: str,
 ) -> None:
     frame_counter = 0
 
@@ -424,6 +432,7 @@ def _grab_worker(
                 pt,
                 image_format,
                 jpeg_quality,
+                jpeg_color_mode,
             )
 
             meta = FrameMeta(
@@ -514,7 +523,13 @@ def main() -> int:
         "--image-format",
         choices=("jpg", "raw", "both"),
         default="jpg",
-        help="落盘格式：jpg（默认，Bayer/Mono8 等为灰度 JPEG）、raw（原始缓冲）、both",
+        help="落盘格式：jpg（默认，见 --jpeg-color-mode）、raw（原始缓冲）、both",
+    )
+    parser.add_argument(
+        "--jpeg-color-mode",
+        choices=("rgb", "gray"),
+        default="rgb",
+        help="JPEG：rgb=Bayer 去马赛克/Mono 三通道 RGB；gray=2D 存 L（与旧行为一致）",
     )
     parser.add_argument(
         "--jpeg-quality",
@@ -663,6 +678,7 @@ def main() -> int:
                     meta_lock,
                     args.image_format,
                     args.jpeg_quality,
+                    args.jpeg_color_mode,
                 ),
                 daemon=True,
             )
