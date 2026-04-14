@@ -1,3 +1,6 @@
 project(udp)
 add_library(${PROJECT_NAME} STATIC src/practical_socket.cpp)
 target_include_directories(${PROJECT_NAME} PUBLIC ./include)
+if (WIN32)
+    target_link_libraries(${PROJECT_NAME} PUBLIC ws2_32)
+endif ()

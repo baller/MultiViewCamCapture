@@ -12,7 +12,7 @@
 #include "serial.h"
 
 #ifdef _WIN32
-#include "impl/win.h"
+#include "win.h"
 #else
 #include "unix.h"
 #endif

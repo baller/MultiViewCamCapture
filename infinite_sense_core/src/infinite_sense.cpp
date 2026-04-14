@@ -5,22 +5,16 @@
 #include "usb.h"
 #include "messenger.h"
 #include "log.h"
+#include <thread>
 
 namespace infinite_sense {
 Synchronizer::Synchronizer() {
-  LOG(INFO) << "\n"
-            << "  ▗▄▄▄▖▗▖  ▗▖▗▄▄▄▖▗▄▄▄▖▗▖  ▗▖▗▄▄▄▖▗▄▄▄▖▗▄▄▄▖ ▗▄▄▖▗▄▄▄▖▗▖  ▗▖ ▗▄▄▖▗▄▄▄▖" << "\n"
-            << "    █  ▐▛▚▖▐▌▐▌     █  ▐▛▚▖▐▌  █    █  ▐▌   ▐▌   ▐▌   ▐▛▚▖▐▌▐▌   ▐▌   " << "\n"
-            << "    █  ▐▌ ▝▜▌▐▛▀▀▘  █  ▐▌ ▝▜▌  █    █  ▐▛▀▀▘ ▝▀▚▖▐▛▀▀▘▐▌ ▝▜▌ ▝▀▚▖▐▛▀▀▘" << "\n"
-            << "  ▗▄█▄▖▐▌  ▐▌▐▌   ▗▄█▄▖▐▌  ▐▌▗▄█▄▖  █  ▐▙▄▄▖▗▄▄▞▘▐▙▄▄▖▐▌  ▐▌▗▄▄▞▘▐▙▄▄▖";
-  int major, minor, patch;
-  zmq_version(&major, &minor, &patch);
-  LOG(INFO) << "ZeroMQ version: " << major << "." << minor << "." << patch;
+  LOG(INFO) << "InfiniteSense Synchronizer initialized";
 };
 void Synchronizer::SetLogPath(const std::string& path) { SetLogDestination(INFO, path.c_str()); }
 void Synchronizer::SetNetLink(std::string net_dev, const unsigned int port) {
   net_ip_ = std::move(net_dev);
-  net_port_ = port;
+  net_port_ = static_cast<unsigned short>(port);
   net_manager_ = std::make_shared<NetManager>(net_ip_, net_port_);
 }
 void Synchronizer::SetUsbLink(std::string serial_dev, const int serial_baud_rate) {
@@ -32,9 +26,6 @@ void Synchronizer::SetUsbLink(std::string serial_dev, const int serial_baud_rate
 void Synchronizer::UseSensor(const std::shared_ptr<Sensor>& sensor) { sensor_manager_ = sensor; }
 
 void Synchronizer::Start() const {
-  if (net_manager_) {
-    net_manager_->Start();
-  }
   if (serial_manager_) {
     serial_manager_->Start();
   }
@@ -42,6 +33,9 @@ void Synchronizer::Start() const {
     std::this_thread::sleep_for(std::chrono::milliseconds{2000});
     sensor_manager_->Initialization();
     sensor_manager_->Start();
+  }
+  if (net_manager_) {
+    net_manager_->Start();
   }
   LOG(INFO) << "Synchronizer Started.";
 }

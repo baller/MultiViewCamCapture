@@ -11,10 +11,11 @@ Messenger::Messenger() {
     subscriber_ = zmq::socket_t(context_, zmq::socket_type::sub);
     publisher_.bind(endpoint_);
     subscriber_.connect(endpoint_);
+    initialized_ = true;
     LOG(INFO) << "Link Net: " << endpoint_;
   } catch (const zmq::error_t& e) {
-    LOG(ERROR) << "Net initialization error: " << e.what();
-    CleanUp();
+    LOG(WARNING) << "ZMQ IPC unavailable (" << e.what() << "), capture continues without IPC";
+    initialized_ = false;
   }
 }
 
@@ -37,6 +38,7 @@ void Messenger::CleanUp() {
 }
 
 void Messenger::Pub(const std::string& topic, const std::string& metadata) {
+  if (!initialized_) return;
   try {
     std::lock_guard lock(mutex_);
     publisher_.send(zmq::buffer(topic), zmq::send_flags::sndmore);
@@ -47,6 +49,7 @@ void Messenger::Pub(const std::string& topic, const std::string& metadata) {
 }
 
 void Messenger::PubStruct(const std::string& topic, const void* data, const size_t size) {
+  if (!initialized_) return;
   try {
     std::lock_guard lock(mutex_);
     publisher_.send(zmq::buffer(topic), zmq::send_flags::sndmore);

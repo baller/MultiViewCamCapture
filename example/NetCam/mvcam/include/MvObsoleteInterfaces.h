@@ -1,4 +1,4 @@
-
+﻿
 #ifndef _MV_OBSOLETE_INTERFACES_H_
 #define _MV_OBSOLETE_INTERFACES_H_
 
@@ -7,7 +7,7 @@
 #include "ObsoleteCamParams.h"
 
 /**
-*  @brief  ��̬�⵼�뵼������
+*  @brief  动态库导入导出定义
 *  @brief  Import and export definition of the dynamic library 
 */
 #ifndef MV_CAMCTRL_API
@@ -43,15 +43,15 @@ extern "C" {
 #endif 
 
 /************************************************************************/
-/* ������ʹ�õĽӿ�                     	                    		*/
+/* 不建议使用的接口                     	                    		*/
 /* Interfaces not recommended                                           */
 /************************************************************************/
 /************************************************************************
  *  @fn     MV_CC_GetImageInfo
- *  @brief  ��ȡͼ�������Ϣ
- *  @param  handle                      [IN]            �豸���
- *  @param  pstInfo                     [IN][OUT]       ���ظ��������й����ͼ�������Ϣ�ṹ��ָ��
- *  @return �ɹ�,����MV_OK,ʧ��,���ش�����
+ *  @brief  获取图像基本信息
+ *  @param  handle                      [IN]            设备句柄
+ *  @param  pstInfo                     [IN][OUT]       返回给调用者有关相机图像基本信息结构体指针
+ *  @return 成功,返回MV_OK,失败,返回错误码
  
  *  @fn     MV_CC_GetImageInfo
  *  @brief  Get basic information of image
@@ -63,9 +63,9 @@ MV_CAMCTRL_API int __stdcall MV_CC_GetImageInfo(IN void* handle, IN OUT MV_IMAGE
 
 /************************************************************************
  *  @fn     MV_CC_GetTlProxy
- *  @brief  ��ȡGenICam����
- *  @param  handle                 [IN]           �����ַ
- *  @return GenICam������ָ�� ����������ֵ��NULL���쳣����NULL
+ *  @brief  获取GenICam代理
+ *  @param  handle                 [IN]           句柄地址
+ *  @return GenICam代理类指针 ，正常返回值非NULL；异常返回NULL
  
  *  @fn     MV_CC_GetTlProxy
  *  @brief  Get GenICam proxy
@@ -76,10 +76,10 @@ MV_CAMCTRL_API void* __stdcall MV_CC_GetTlProxy(IN void* handle);
 
 /***********************************************************************
  *  @fn         MV_XML_GetRootNode
- *  @brief      ��ȡ���ڵ�
- *  @param       handle                 [IN]          ���
- *  @param       pstNode                [OUT]         ���ڵ���Ϣ�ṹ��
- *  @return �ɹ�������MV_OK�����󣬷��ش�����
+ *  @brief      获取根节点
+ *  @param       handle                 [IN]          句柄
+ *  @param       pstNode                [OUT]         根节点信息结构体
+ *  @return 成功，返回MV_OK；错误，返回错误码
  
  *  @fn         MV_XML_GetRootNode
  *  @brief      Get root node
@@ -91,11 +91,11 @@ MV_CAMCTRL_API int __stdcall MV_XML_GetRootNode(IN void* handle, IN OUT MV_XML_N
 
 /***********************************************************************
  *  @fn         MV_XML_GetChildren
- *  @brief      ��xml�л�ȡָ���ڵ�������ӽڵ㣬���ڵ�ΪRoot
- *  @param       handle                 [IN]          ���
- *  @param       pstNode                [IN]          ���ڵ���Ϣ�ṹ��
- *  @param       pstNodesList           [OUT]         �ڵ��б��ṹ��
- *  @return �ɹ�������MV_OK�����󣬷��ش�����
+ *  @brief      从xml中获取指定节点的所有子节点，根节点为Root
+ *  @param       handle                 [IN]          句柄
+ *  @param       pstNode                [IN]          根节点信息结构体
+ *  @param       pstNodesList           [OUT]         节点列表结构体
+ *  @return 成功，返回MV_OK；错误，返回错误码
  
  *  @fn         MV_XML_GetChildren
  *  @brief      Get all children node of specific node from xml, root node is Root
@@ -108,12 +108,12 @@ MV_CAMCTRL_API int __stdcall MV_XML_GetChildren(IN void* handle, IN MV_XML_NODE_
 
 /***********************************************************************
  *  @fn         MV_XML_GetNodeFeature
- *  @brief      ��õ�ǰ�ڵ������
- *  @param       handle                 [IN]          ���
- *  @param       pstNode                [IN]          ���ڵ���Ϣ�ṹ��
- *  @param       pstFeature             [OUT]         ��ǰ�ڵ����Խṹ�壬
-                           pstFeature ����ṹ�����ݲο� MV_XML_FEATURE_x
- *  @return �ɹ�������MV_OK�����󣬷��ش�����
+ *  @brief      获得当前节点的属性
+ *  @param       handle                 [IN]          句柄
+ *  @param       pstNode                [IN]          根节点信息结构体
+ *  @param       pstFeature             [OUT]         当前节点属性结构体，
+                           pstFeature 具体结构体内容参考 MV_XML_FEATURE_x
+ *  @return 成功，返回MV_OK；错误，返回错误码
  
  *  @fn         MV_XML_GetNodeFeature
  *  @brief      Get current node feature
@@ -127,11 +127,11 @@ MV_CAMCTRL_API int __stdcall MV_XML_GetNodeFeature(IN void* handle, IN MV_XML_NO
 
 /***********************************************************************
  *  @fn         MV_XML_UpdateNodeFeature
- *  @brief      ���½ڵ�
- *  @param       handle                 [IN]          ���
- *  @param       enType                 [IN]          �ڵ�����
- *  @param       pstFeature             [OUT]         ��ǰ�ڵ����Խṹ��
- *  @return �ɹ�������MV_OK�����󣬷��ش�����
+ *  @brief      更新节点
+ *  @param       handle                 [IN]          句柄
+ *  @param       enType                 [IN]          节点类型
+ *  @param       pstFeature             [OUT]         当前节点属性结构体
+ *  @return 成功，返回MV_OK；错误，返回错误码
  
  *  @fn         MV_XML_UpdateNodeFeature
  *  @brief      Update node
@@ -142,15 +142,15 @@ MV_CAMCTRL_API int __stdcall MV_XML_GetNodeFeature(IN void* handle, IN MV_XML_NO
  ***********************************************************************/
 MV_CAMCTRL_API int __stdcall MV_XML_UpdateNodeFeature(IN void* handle, IN enum MV_XML_InterfaceType enType, IN void* pstFeature);
 
-// �нڵ���Ҫ����ʱ�Ļص�����
-// ������MV_XML_UpdateNodeFeature�ӿڸ��½ڵ�����ʱ��ע��Ļص�����cbUpdate����pstNodesList�з�����֮������Ľڵ�
+// 有节点需要更新时的回调函数
+// 当调用MV_XML_UpdateNodeFeature接口更新节点属性时，注册的回调函数cbUpdate会在pstNodesList中返回与之相关联的节点
 /***********************************************************************
  *  @fn         MV_XML_RegisterUpdateCallBack
- *  @brief      ע����»ص�
- *  @param       handle                 [IN]          ���
- *  @param       cbUpdate               [IN]          �ص�����ָ��
- *  @param       pUser                  [IN]          �û��Զ������
- *  @return �ɹ�������MV_OK�����󣬷��ش�����
+ *  @brief      注册更新回调
+ *  @param       handle                 [IN]          句柄
+ *  @param       cbUpdate               [IN]          回调函数指针
+ *  @param       pUser                  [IN]          用户自定义变量
+ *  @return 成功，返回MV_OK；错误，返回错误码
  
  *  @fn         MV_XML_RegisterUpdateCallBack
  *  @brief      Register update callback
@@ -164,19 +164,19 @@ MV_CAMCTRL_API int __stdcall MV_XML_RegisterUpdateCallBack(IN void* handle,
                                                            IN void* pUser);
 
 /************************************************************************/
-/* ���õĽӿڣ����ڸ��Ż��Ľӿڿ��滻��                     			*/
+/* 弃用的接口（存在更优化的接口可替换）                     			*/
 /* Abandoned interface                                                  */
 /************************************************************************/
 /***********************************************************************
  *  @fn         MV_CC_GetOneFrame
- *  @brief      ��ȡһ֡ͼ�񣬴˺���Ϊ��ѯʽ��ȡ��ÿ�ε��ò�ѯ�ڲ�������
-                �����ݣ���������Χ���ݣ������ݷ��ش�����
-                ���ýӿ������ã�������� MV_CC_GetOneFrameTimeOut�ӿڣ�
- *  @param       handle                 [IN]          ���
- *  @param       pData                  [OUT]         ͼ�����ݽ���ָ��
- *  @param       nDataSize              [IN]          ���ջ����С
- *  @param       pFrameInfo             [OUT]         ͼ����Ϣ�ṹ��
- *  @return �ɹ�������MV_OK�����󣬷��ش�����
+ *  @brief      获取一帧图像，此函数为查询式获取，每次调用查询内部缓存有
+                无数据，有数据则范围数据，无数据返回错误码
+                （该接口已弃用，建议改用 MV_CC_GetOneFrameTimeOut接口）
+ *  @param       handle                 [IN]          句柄
+ *  @param       pData                  [OUT]         图像数据接收指针
+ *  @param       nDataSize              [IN]          接收缓存大小
+ *  @param       pFrameInfo             [OUT]         图像信息结构体
+ *  @return 成功，返回MV_OK；错误，返回错误码
  
  *  @fn         MV_CC_GetOneFrame
  *  @brief      Get one frame data, this function is using query to get data, 
@@ -192,14 +192,14 @@ MV_CAMCTRL_API int __stdcall MV_CC_GetOneFrame(IN void* handle, IN OUT unsigned 
 
 /***********************************************************************
  *  @fn         MV_CC_GetOneFrameEx
- *  @brief      ��ȡһ֡trunck���ݣ��˺���Ϊ��ѯʽ��ȡ��ÿ�ε��ò�ѯ�ڲ�
-                �����������ݣ���������Χ���ݣ������ݷ��ش�����
-                ���ýӿ������ã�������� MV_CC_GetOneFrameTimeOut�ӿڣ�
- *  @param       handle                 [IN]          ���
- *  @param       pData                  [OUT]         ͼ�����ݽ���ָ��
- *  @param       nDataSize              [IN]          ���ջ����С
- *  @param       pFrameInfo             [OUT]         ͼ����Ϣ�ṹ��
- *  @return �ɹ�������MV_OK�����󣬷��ش�����
+ *  @brief      获取一帧trunck数据，此函数为查询式获取，每次调用查询内部
+                缓存有无数据，有数据则范围数据，无数据返回错误码
+                （该接口已弃用，建议改用 MV_CC_GetOneFrameTimeOut接口）
+ *  @param       handle                 [IN]          句柄
+ *  @param       pData                  [IN][OUT]     图像数据接收指针
+ *  @param       nDataSize              [IN]          接收缓存大小
+ *  @param       pFrameInfo             [IN][OUT]     图像信息结构体
+ *  @return 成功，返回MV_OK；错误，返回错误码
  
  *  @fn         MV_CC_GetOneFrameEx
  *  @brief      Get one frame of trunck data, this function is using query to get data, 
@@ -215,11 +215,11 @@ MV_CAMCTRL_API int __stdcall MV_CC_GetOneFrameEx(IN void* handle, IN OUT unsigne
 
 /***********************************************************************
  *  @fn         MV_CC_RegisterImageCallBack
- *  @brief      ע��ͼ�����ݻص����ýӿ������ã�������� MV_CC_RegisterImageCallBackEx�ӿڣ�
- *  @param       handle                 [IN]          ���
- *  @param       cbOutput               [IN]          �ص�����ָ��
- *  @param       pUser                  [IN]          �û��Զ������
- *  @return �ɹ�������MV_OK�����󣬷��ش�����
+ *  @brief      注册图像数据回调（该接口已弃用，建议改用 MV_CC_RegisterImageCallBackEx接口）
+ *  @param       handle                 [IN]          句柄
+ *  @param       cbOutput               [IN]          回调函数指针
+ *  @param       pUser                  [IN]          用户自定义变量
+ *  @return 成功，返回MV_OK；错误，返回错误码
  
  *  @fn         MV_CC_RegisterImageCallBack
  *  @brief      Register image data callback (This interface is abandoned, it is recommended to use the MV_CC_RegisterImageCallBackEx)
@@ -234,21 +234,21 @@ MV_CAMCTRL_API int __stdcall MV_CC_RegisterImageCallBack(void* handle,
 
 /************************************************************************
  *  @fn     MV_CC_SaveImage
- *  @brief  ����ͼƬ���ýӿ������ã�������� MV_CC_SaveImageEx2�ӿڣ�
- *  @param  pSaveParam             [IN][OUT]          ����ͼƬ�����ṹ��
-                       pData;              // [IN]     �������ݻ���
-                       nDataLen;           // [IN]     �������ݴ�С
-                       enPixelType;        // [IN]     �������ݵ����ظ�ʽ
-                       nWidth;             // [IN]     ͼ���
-                       nHeight;            // [IN]     ͼ���
-                       pImageBuffer;       // [OUT]    ���ͼƬ����
-                       nImageLen;          // [OUT]    ���ͼƬ��С
-                       nBufferSize;        // [IN]     �ṩ�������������С
-                       enImageType;        // [IN]     ���ͼƬ��ʽ
- *  @return �ɹ�������MV_OK�����󣬷��ش����� 
+ *  @brief  保存图片（该接口仅支持Windows且已弃用，建议改用 MV_CC_SaveImageEx2接口）
+ *  @param  pSaveParam             [IN][OUT]          保存图片参数结构体
+                       pData;              // [IN]     输入数据缓存
+                       nDataLen;           // [IN]     输入数据大小
+                       enPixelType;        // [IN]     输入数据的像素格式
+                       nWidth;             // [IN]     图像宽
+                       nHeight;            // [IN]     图像高
+                       pImageBuffer;       // [OUT]    输出图片缓存
+                       nImageLen;          // [OUT]    输出图片大小
+                       nBufferSize;        // [IN]     提供的输出缓冲区大小
+                       enImageType;        // [IN]     输出图片格式
+ *  @return 成功，返回MV_OK；错误，返回错误码 
  
  *  @fn     MV_CC_SaveImage
- *  @brief  Save image (This interface is abandoned, it is recommended to use the MV_CC_SaveImageEx)
+ *  @brief  Save image (This interface only supports on Windows, and is abandoned, it is recommended to use the MV_CC_SaveImageEx2)
  *  @param  pSaveParam             [IN][OUT]          Save image parameters structure
                        pData;              // [IN]     Input data buffer
                        nDataLen;           // [IN]     Input data size
@@ -265,23 +265,24 @@ MV_CAMCTRL_API int __stdcall MV_CC_SaveImage(IN OUT MV_SAVE_IMAGE_PARAM* pSavePa
 
 /************************************************************************
  *  @fn     MV_CC_SaveImageEx
- *  @brief  ����ͼƬ��֧��Bmp��Jpeg.����������50-99֮ǰ ���ýӿ������ã�������� MV_CC_SaveImageEx2�ӿڣ�
- *  @param  pSaveParam             [IN][OUT]          ����ͼƬ�����ṹ��
-                       pData;              // [IN]     �������ݻ���
-                       nDataLen;           // [IN]     �������ݴ�С
-                       enPixelType;        // [IN]     �������ݵ����ظ�ʽ
-                       nWidth;             // [IN]     ͼ���
-                       nHeight;            // [IN]     ͼ���
-                       pImageBuffer;       // [OUT]    ���ͼƬ����
-                       nImageLen;          // [OUT]    ���ͼƬ��С
-                       nBufferSize;        // [IN]     �ṩ�������������С
-                       enImageType;        // [IN]     ���ͼƬ��ʽ
-                       nJpgQuality;        // [IN]     ��������, (50-99]
+ *  @brief  保存图片，支持Bmp和Jpeg.编码质量在50-99之前 （该接口仅支持Windows且已弃用，建议改用 MV_CC_SaveImageEx2接口）
+ *  @param  pSaveParam             [IN][OUT]          保存图片参数结构体
+                       pData;              // [IN]     输入数据缓存
+                       nDataLen;           // [IN]     输入数据大小
+                       enPixelType;        // [IN]     输入数据的像素格式
+                       nWidth;             // [IN]     图像宽
+                       nHeight;            // [IN]     图像高
+                       pImageBuffer;       // [OUT]    输出图片缓存
+                       nImageLen;          // [OUT]    输出图片大小
+                       nBufferSize;        // [IN]     提供的输出缓冲区大小
+                       enImageType;        // [IN]     输出图片格式
+                       nJpgQuality;        // [IN]     编码质量, (50-99]
                        nReserved[4];
- *  @return �ɹ�������MV_OK�����󣬷��ش����� 
+ *  @return 成功，返回MV_OK；错误，返回错误码 
  
  *  @fn     MV_CC_SaveImageEx
  *  @brief  Save image, support Bmp and Jpeg. Encoding quality, (50-99]
+            This interface only supports on Windows, and is abandoned, it is recommended to use the MV_CC_SaveImageEx2
  *  @param  pSaveParam             [IN][OUT]           Save image parameters structure
                        pData;              // [IN]     Input data buffer
                        nDataLen;           // [IN]     Input data size
@@ -300,12 +301,12 @@ MV_CAMCTRL_API int __stdcall MV_CC_SaveImageEx(IN OUT MV_SAVE_IMAGE_PARAM_EX* pS
 
 /********************************************************************//**
  *  @~chinese
- *  @brief  Bayer�������ƣ��ýӿ������ã��������ISP Tool��ʽ���б궨��
- *  @param  handle                      [IN]            �豸���
- *  @param  pstNoiseEstimateParam       [IN][OUT]       Bayer�������Ʋ����ṹ��
- *  @return �ɹ�������MV_OK�����󣬷��ش����� 
- *  @remarks �ýӿ�ֻ֧��Bayer8/Bayer10/Bayer12��ʽ,����Bayer��ʽ����ת��Bayer8/Bayer10/Bayer12��ʽ��\n
-             �ýӿ�ֻ���ڴ���˾�ض���ɫ�����ſ�������ʹ�ã���������Ͽ����ߵ��ߺ󣬼���ʹ�øýӿڻᱨ����
+ *  @brief  Bayer噪声估计（该接口已弃用，建议改用ISP Tool方式进行标定）
+ *  @param  handle                      [IN]            设备句柄
+ *  @param  pstNoiseEstimateParam       [IN][OUT]       Bayer噪声估计参数结构体
+ *  @return 成功，返回MV_OK；错误，返回错误码 
+ *  @remarks 该接口只支持Bayer8/Bayer10/Bayer12格式,其它Bayer格式需先转成Bayer8/Bayer10/Bayer12格式。\n
+             该接口只有在打开我司特定彩色相机后才可以正常使用，当相机被断开或者掉线后，继续使用该接口会报错。
  
  *  @~english
  *  @brief  Noise estimate of Bayer format
@@ -319,12 +320,12 @@ MV_CAMCTRL_API int __stdcall MV_CC_BayerNoiseEstimate(IN void* handle, IN OUT MV
 
 /********************************************************************//**
  *  @~chinese
- *  @brief  Bayer�����루�ýӿ������ã��������ISP Tool��ʽ���н��룩
- *  @param  handle                      [IN]            �豸���
- *  @param  pstSpatialDenoiseParam      [IN][OUT]       Bayer����������ṹ��
- *  @return �ɹ�������MV_OK�����󣬷��ش����� 
- *  @remarks �ýӿ�ֻ֧��Bayer8/Bayer10/Bayer12��ʽ,����Bayer��ʽ����ת��Bayer8/Bayer10/Bayer12��ʽ��\n
-             �ýӿ�ֻ���ڴ���˾�ض���ɫ�����ſ�������ʹ�ã���������Ͽ����ߵ��ߺ󣬼���ʹ�øýӿڻᱨ����
+ *  @brief  Bayer空域降噪（该接口已弃用，建议改用ISP Tool方式进行降噪）
+ *  @param  handle                      [IN]            设备句柄
+ *  @param  pstSpatialDenoiseParam      [IN][OUT]       Bayer空域降噪参数结构体
+ *  @return 成功，返回MV_OK；错误，返回错误码 
+ *  @remarks 该接口只支持Bayer8/Bayer10/Bayer12格式,其它Bayer格式需先转成Bayer8/Bayer10/Bayer12格式。\n
+             该接口只有在打开我司特定彩色相机后才可以正常使用，当相机被断开或者掉线后，继续使用该接口会报错。
  
  *  @~english
  *  @brief  Spatial Denoise of Bayer format
@@ -338,27 +339,27 @@ MV_CAMCTRL_API int __stdcall MV_CC_BayerSpatialDenoise(IN void* handle, IN OUT M
 
 /********************************************************************//**
  *  @~chinese
- *  @brief  ����Bayer��ʽ��CLUTʹ�ܺ���Ϣ���ýӿ������ã��������ISP Tool��ʽ�������ã�
- *  @param  handle                      [IN]            �豸���
- *  @param  pstCLUTParam                [IN]            CLUT����
- *  @return �ɹ�������MV_OK�����󣬷��ش����� 
- *  @remarks ����CLUT������CLUT��Ϣ���ڵ���MV_CC_ConvertPixelType��MV_CC_SaveImageEx2�ӿڽ�Bayer8/10/12/16��ʽת��RGB24/48�� RGBA32/64��BGR24/48��BGRA32/64ʱ��Ч��
+ *  @brief  设置Bayer格式的CLUT使能和信息（该接口已弃用，建议改用ISP Tool方式进行设置）
+ *  @param  handle                      [IN]            设备句柄
+ *  @param  pstCLUTParam                [IN]            CLUT参数
+ *  @return 成功，返回MV_OK；错误，返回错误码 
+ *  @remarks 开启CLUT并设置CLUT信息后，在调用MV_CC_ConvertPixelType、MV_CC_SaveImageEx2接口将Bayer8/10/12/16格式转成RGB24/48， RGBA32/64，BGR24/48，BGRA32/64时起效。
 
  *  @~english
  *  @brief  Set CLUT param
  *  @param  handle                      [IN]            Device handle
  *  @param  pstCLUTParam                [IN]            CLUT parameter structure
  *  @return Success, return MV_OK. Failure, return error code
- *  @remarks After enable the CLUT and set CLUT, It work in the calling MV_CC_ConvertPixelType\MV_CC_SaveImageEx2 API convert Bayer8/10/12/16 to RGB24/48�� RGBA32/64��BGR24/48��BGRA32/64.
+ *  @remarks After enable the CLUT and set CLUT, It work in the calling MV_CC_ConvertPixelType\MV_CC_SaveImageEx2 API convert Bayer8/10/12/16 to RGB24/48， RGBA32/64，BGR24/48，BGRA32/64.
  ************************************************************************/
 MV_CAMCTRL_API int __stdcall MV_CC_SetBayerCLUTParam(IN void* handle, IN MV_CC_CLUT_PARAM* pstCLUTParam);
 
 /********************************************************************//**
  *  @~chinese
- *  @brief  ͼ���񻯣��ýӿ������ã��������ISP Tool��ʽ�����񻯣�
- *  @param  handle                      [IN]            �豸���
- *  @param  pstSharpenParam             [IN]            �񻯲���
- *  @return �ɹ�������MV_OK�����󣬷��ش����� 
+ *  @brief  图像锐化（该接口已弃用，建议改用ISP Tool方式进行锐化）
+ *  @param  handle                      [IN]            设备句柄
+ *  @param  pstSharpenParam             [IN]            锐化参数
+ *  @return 成功，返回MV_OK；错误，返回错误码 
 
  *  @~english
  *  @brief  Image sharpen
@@ -370,11 +371,11 @@ MV_CAMCTRL_API int __stdcall MV_CC_ImageSharpen(IN void* handle, IN OUT MV_CC_SH
 
 /********************************************************************//**
  *  @~chinese
- *  @brief  ɫ��У��������CCM��CLUT�����ýӿ������ã��������ISP Tool��ʽ����У����
- *  @param  handle                      [IN]            �豸���
- *  @param  pstColorCorrectParam        [IN]            ɫ��У������
- *  @return �ɹ�������MV_OK�����󣬷��ش����� 
- *  @remarks �ýӿ�֧�ֵ���CCM����CLUT��Ҳ֧��ͬʱ����CCM��CLUT���û�����ͨ��CCM��CLUT��Ϣ�е�ʹ�ܿ��ؽ���ѡ��
+ *  @brief  色彩校正（包括CCM和CLUT）（该接口已弃用，建议改用ISP Tool方式进行校正）
+ *  @param  handle                      [IN]            设备句柄
+ *  @param  pstColorCorrectParam        [IN]            色彩校正参数
+ *  @return 成功，返回MV_OK；错误，返回错误码 
+ *  @remarks 该接口支持单独CCM或者CLUT，也支持同时进行CCM和CLUT，用户可以通过CCM和CLUT信息中的使能开关进行选择。
 
  *  @~english
  *  @brief  Color Correct(include CCM and CLUT)
@@ -387,11 +388,11 @@ MV_CAMCTRL_API int __stdcall MV_CC_ColorCorrect(IN void* handle, IN OUT MV_CC_CO
 
 /********************************************************************//**
  *  @~chinese
- *  @brief  �������ƣ��ýӿ������ã��������ISP Tool��ʽ���б궨��
- *  @param  handle                      [IN]            �豸���
- *  @param  pstNoiseEstimateParam       [IN]            �������Ʋ���
- *  @return �ɹ�������MV_OK�����󣬷��ش����� 
- *  @remarks ����û�ѡ��ȫͼ���������ƣ�nROINum������0��pstROIRect���ÿա�
+ *  @brief  噪声估计（该接口已弃用，建议改用ISP Tool方式进行标定）
+ *  @param  handle                      [IN]            设备句柄
+ *  @param  pstNoiseEstimateParam       [IN]            噪声估计参数
+ *  @return 成功，返回MV_OK；错误，返回错误码 
+ *  @remarks 如果用户选择全图做噪声估计，nROINum可输入0，pstROIRect可置空。
 
  *  @~english
  *  @brief  Noise Estimate
@@ -404,10 +405,10 @@ MV_CAMCTRL_API int __stdcall MV_CC_NoiseEstimate(IN void* handle, IN OUT MV_CC_N
 
 /********************************************************************//**
  *  @~chinese
- *  @brief  �����루�ýӿ������ã��������ISP Tool��ʽ���н��룩
- *  @param  handle                      [IN]            �豸���
- *  @param  pstSpatialDenoiseParam      [IN]            ���������
- *  @return �ɹ�������MV_OK�����󣬷��ش����� 
+ *  @brief  空域降噪（该接口已弃用，建议改用ISP Tool方式进行降噪）
+ *  @param  handle                      [IN]            设备句柄
+ *  @param  pstSpatialDenoiseParam      [IN]            空域降噪参数
+ *  @return 成功，返回MV_OK；错误，返回错误码 
 
  *  @~english
  *  @brief  Spatial Denoise
@@ -420,25 +421,27 @@ MV_CAMCTRL_API int __stdcall MV_CC_SpatialDenoise(IN void* handle, IN OUT MV_CC_
 
 /********************************************************************//**
  *  @~chinese
- *  @brief  LSC�궨
- *  @param  handle                      [IN]            �豸���
- *  @param  pstLSCCalibParam            [IN]            �궨����
- *  @return �ɹ�������MV_OK�����󣬷��ش����� 
+ *  @brief  LSC标定
+ *  @param  handle                      [IN]            设备句柄
+ *  @param  pstLSCCalibParam            [IN]            标定参数
+ *  @return 成功，返回MV_OK；错误，返回错误码 
+ *  @remarks 
 
  *  @~english
  *  @brief  LSC Calib
  *  @param  handle                      [IN]            Device handle
  *  @param  pstLSCCalibParam            [IN]            LSC Calib parameter structure
  *  @return Success, return MV_OK. Failure, return error code
+ *  @remarks 
  ************************************************************************/
 MV_CAMCTRL_API int __stdcall MV_CC_LSCCalib(IN void* handle, IN OUT MV_CC_LSC_CALIB_PARAM* pstLSCCalibParam);
 
 /********************************************************************//**
  *  @~chinese
- *  @brief  LSCУ��
- *  @param  handle                      [IN]            �豸���
- *  @param  pstLSCCorrectParam          [IN]            У������
- *  @return �ɹ�������MV_OK�����󣬷��ش����� 
+ *  @brief  LSC校正
+ *  @param  handle                      [IN]            设备句柄
+ *  @param  pstLSCCorrectParam          [IN]            校正参数
+ *  @return 成功，返回MV_OK；错误，返回错误码 
 
  *  @~english
  *  @brief  LSC Correct
@@ -450,10 +453,10 @@ MV_CAMCTRL_API int __stdcall MV_CC_LSCCorrect(IN void* handle, IN OUT MV_CC_LSC_
 
 /************************************************************************
  *  @fn     MV_GIGE_ForceIp
- *  @brief  ǿ��IP���ýӿ������ã�������� MV_GIGE_ForceIpEx�ӿڣ�
- *  @param  handle���豸���
- *  @param  nIP               [IN]      ���õ�IP
- *  @return �����ش�����
+ *  @brief  强制IP（该接口已弃用，建议改用 MV_GIGE_ForceIpEx接口）
+ *  @param  handle：设备句柄
+ *  @param  nIP               [IN]      设置的IP
+ *  @return 见返回错误码
  
  *  @fn     MV_GIGE_ForceIp
  *  @brief  Force IP (This interface is abandoned, it is recommended to use the MV_GIGE_ForceIpEx)
@@ -465,27 +468,27 @@ MV_CAMCTRL_API int __stdcall MV_GIGE_ForceIp(IN void* handle, unsigned int nIP);
 
 /************************************************************************
  *  @fn     MV_CC_RegisterEventCallBack
- *  @brief  ע���¼��ص����ýӿ������ã�������� MV_CC_RegisterEventCallBackEx�ӿڣ�
- *  @param  handle���豸���
- *  @param  cbEvent           [IN]      �¼��ص�����ָ��
- *  @param  pUser             [IN]      �û��Զ������
- *  @return �����ش�����
+ *  @brief  注册事件回调（该接口已弃用，建议改用 MV_CC_RegisterEventCallBackEx接口），该接口只支持网口设备，不支持U口和GenTL设备
+ *  @param  handle：设备句柄
+ *  @param  cbEvent           [IN]      事件回调函数指针
+ *  @param  pUser             [IN]      用户自定义变量
+ *  @return 见返回错误码
  
  *  @fn     MV_CC_RegisterEventCallBack
- *  @brief  Register event callback (this interface has been deprecated and is recommended to be converted to the MV_CC_RegisterEventCallBackEx interface)
- *  @param  handle���豸���
+ *  @brief  Register event callback (this interface has been deprecated and is recommended to be converted to the MV_CC_RegisterEventCallBackEx interface)，only support GEV devices，don‘t support USB and GenTL Device.
+ *  @param  handle：设备句柄
  *  @param  cbEvent           [IN]      event callback pointer
  *  @param  pUser             [IN]      User defined value
- *  @return �����ش�����
+ *  @return 见返回错误码
 ************************************************************************/
 MV_CAMCTRL_API int __stdcall MV_CC_RegisterEventCallBack(void* handle, void(__stdcall* cbEvent)(unsigned int nExternalEventId, void* pUser), void* pUser);
 
 /***********************************************************************
  *  @fn         MV_CC_Display
- *  @brief      ��ʾͼ��ע����ʾ���ڣ��ڲ��Զ���ʾ����MV_CC_GetImageBuffer����ͬʱʹ�ã��������MV_CC_DisplayOneFrame�ӿڣ�
- *  @param       handle                 [IN]          ���
- *  @param       hWnd                   [IN]          ��ʾ���ھ��
- *  @return �ɹ�������MV_OK�����󣬷��ش�����
+ *  @brief      显示图像，注册显示窗口，内部自动显示（与MV_CC_GetImageBuffer不能同时使用，建议改用MV_CC_DisplayOneFrame接口）
+ *  @param       handle                 [IN]          句柄
+ *  @param       hWnd                   [IN]          显示窗口句柄
+ *  @return 成功，返回MV_OK；错误，返回错误码
  
  *  @fn         MV_CC_Display
  *  @brief      Display one frame image, register display window, automatic display internally
@@ -499,11 +502,11 @@ MV_CAMCTRL_API int __stdcall MV_CC_Display(IN void* handle, void* hWnd);
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetIntValue(IN void* handle,
                                                            IN const char* strKey,
                                                            OUT MVCC_INTVALUE *pIntValue);
- *  @brief  ��ȡInteger����ֵ���������MV_CC_GetIntValueEx�ӿڣ�
- *  @param  void* handle                [IN]        ������
- *  @param  char* strKey                [IN]        ���Լ�ֵ�����ȡ������Ϣ��Ϊ"Width"
- *  @param  MVCC_INTVALUE* pstValue     [IN][OUT]   ���ظ��������й�������Խṹ��ָ��
- *  @return �ɹ�,����MV_OK,ʧ��,���ش�����
+ *  @brief  获取Integer属性值（建议改用MV_CC_GetIntValueEx接口）
+ *  @param  void* handle                [IN]        相机句柄
+ *  @param  char* strKey                [IN]        属性键值，如获取宽度信息则为"Width"
+ *  @param  MVCC_INTVALUE* pstValue     [IN][OUT]   返回给调用者有关相机属性结构体指针
+ *  @return 成功,返回MV_OK,失败,返回错误码
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetIntValue(IN void* handle,
                                                            IN const char* strKey,
@@ -520,11 +523,11 @@ MV_CAMCTRL_API int __stdcall MV_CC_GetIntValue(IN void* handle,IN const char* st
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetIntValue(IN void* handle,
                                                            IN const char* strKey,
                                                            IN unsigned int nValue);
- *  @brief  ����Integer������ֵ���������MV_CC_SetIntValueEx�ӿڣ�
- *  @param  void* handle                [IN]        ������
- *  @param  char* strKey                [IN]        ���Լ�ֵ�����ȡ������Ϣ��Ϊ"Width"
- *          const unsigned int nValue   [IN]        ��Ҫ���õ����������ֵ
- *  @return �ɹ�,����MV_OK,ʧ��,���ش�����
+ *  @brief  设置Integer型属性值（建议改用MV_CC_SetIntValueEx接口）
+ *  @param  void* handle                [IN]        相机句柄
+ *  @param  char* strKey                [IN]        属性键值，如获取宽度信息则为"Width"
+ *          const unsigned int nValue   [IN]        想要设置的相机的属性值
+ *  @return 成功,返回MV_OK,失败,返回错误码
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetIntValue(IN void* handle,
                                                            IN const char* strKey,
@@ -539,22 +542,22 @@ MV_CAMCTRL_API int __stdcall MV_CC_SetIntValue(IN void* handle,IN const char* st
 
 
 /************************************************************************/
-/* ���������ȡ�����ã���ģ������нӿ��ѷ���������ʹ�����ܽӿڴ���   */
+/* 相机参数获取和设置，此模块的所有接口已废弃，建议使用万能接口代替   */
 /* Get and set camara parameters, all interfaces of this module will be replaced by general interface*/
 /************************************************************************/
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetWidth(IN void* handle, IN OUT MVCC_INTVALUE* pstValue);
- *  @brief  ��ȡͼ�����
- *  @param  void* handle                [IN]        ������
- *  @param  MVCC_INTVALUE* pstValue     [IN][OUT]   ���ظ��������й�������ȵ���Ϣ�ṹ��ָ��
- *          ���ص�pstValue�ṹ�������
- *                  unsigned int    nCurValue;      // ���������ǰ�Ŀ���ֵ
- *                  unsigned int    nMax;           // ��ʾ����������������õĿ���ֵ
- *                  unsigned int    nMin;           // ��ʾ�����������С�����õĿ���ֵ
- *                  unsigned int    nInc;           // ��ʾ������õĿ�������������nInc�ı�����������Ч
- *  @return �ɹ�,����MV_OK,�������Ӧ������Ϣ�Ľṹ��, ʧ��, ���ش�����
+ *  @brief  获取图像宽度
+ *  @param  void* handle                [IN]        相机句柄
+ *  @param  MVCC_INTVALUE* pstValue     [IN][OUT]   返回给调用者有关相机宽度的信息结构体指针
+ *          返回的pstValue结构体的意义
+ *                  unsigned int    nCurValue;      // 代表相机当前的宽度值
+ *                  unsigned int    nMax;           // 表示相机允许的最大可设置的宽度值
+ *                  unsigned int    nMin;           // 表示相机允许的最小可设置的宽度值
+ *                  unsigned int    nInc;           // 表示相机设置的宽度增量必须是nInc的倍数，否则无效
+ *  @return 成功,返回MV_OK,并获得相应参数信息的结构体, 失败, 返回错误码
  *  
- *          �������ͽṹ������Ľӿڿɲ��մ˽ӿ�
+ *          其他整型结构体参数的接口可参照此接口
  
  * @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetWidth(IN void* handle, IN OUT MVCC_INTVALUE* pstValue);
  *  @brief  Get image width
@@ -573,10 +576,10 @@ MV_CAMCTRL_API int __stdcall MV_CC_GetWidth(IN void* handle, IN OUT MVCC_INTVALU
 
 /************************************************************************
 *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetWidth(IN void* handle, IN const unsigned int nValue);
-*  @brief  ����ͼ�����
-*  @param  void* handle                [IN]        ������
-*          const unsigned int nValue   [IN]        ��Ҫ���õ�������ȵ�ֵ,ע��˿���ֵ������MV_CC_GetWidth�ӿڷ��ص�pstValue�е�nInc�ı����������óɹ�
-*  @return �ɹ�,����MV_OK,����������Ƚ������Ϊ��Ӧֵ��ʧ��,���ش�����
+*  @brief  设置图像宽度
+*  @param  void* handle                [IN]        相机句柄
+*          const unsigned int nValue   [IN]        想要设置的相机宽度的值,注意此宽度值必须是MV_CC_GetWidth接口返回的pstValue中的nInc的倍数才能设置成功
+*  @return 成功,返回MV_OK,并且相机宽度将会更改为相应值，失败,返回错误码
 
 * @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetWidth(IN void* handle, IN const unsigned int nValue);
  *  @brief  Set image width
@@ -588,12 +591,12 @@ MV_CAMCTRL_API int __stdcall MV_CC_SetWidth(IN void* handle, IN const unsigned i
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetHeight(IN void* handle, IN OUT MVCC_INTVALUE* pstValue);
- *  @brief  ��ȡͼ��߶�
- *  @param  void* handle                [IN]        ������
- *  @param  MVCC_INTVALUE* pstValue     [IN][OUT]   ���ظ��������й�����߶ȵ���Ϣ�ṹ��ָ��
- *  @return �ɹ�,����MV_OK,�����߶���Ϣ���ص��ṹ���У�ʧ��,���ش�����
+ *  @brief  获取图像高度
+ *  @param  void* handle                [IN]        相机句柄
+ *  @param  MVCC_INTVALUE* pstValue     [IN][OUT]   返回给调用者有关相机高度的信息结构体指针
+ *  @return 成功,返回MV_OK,并将高度信息返回到结构体中，失败,返回错误码
  *  
- *          �ɲ��սӿ�MV_CC_GetWidth
+ *          可参照接口MV_CC_GetWidth
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetHeight(IN void* handle, IN OUT MVCC_INTVALUE* pstValue);
  *  @brief  Get image height
@@ -607,10 +610,10 @@ MV_CAMCTRL_API int __stdcall MV_CC_GetHeight(IN void* handle, IN OUT MVCC_INTVAL
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetHeight(IN void* handle, IN const unsigned int nValue);
- *  @brief  ����ͼ��߶�
- *  @param  void* handle                [IN]        ������
- *          const unsigned int nValue   [IN]        ��Ҫ���õ�������ȵ�ֵ,ע��˿���ֵ������MV_CC_GetWidth�ӿڷ��ص�pstValue�е�nInc�ı����������óɹ�
- *  @return �ɹ�,����MV_OK,��������߶Ƚ������Ϊ��Ӧֵ��ʧ��,���ش�����
+ *  @brief  设置图像高度
+ *  @param  void* handle                [IN]        相机句柄
+ *          const unsigned int nValue   [IN]        想要设置的相机宽度的值,注意此宽度值必须是MV_CC_GetWidth接口返回的pstValue中的nInc的倍数才能设置成功
+ *  @return 成功,返回MV_OK,并且相机高度将会更改为相应值，失败,返回错误码
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetHeight(IN void* handle, IN const unsigned int nValue);
  *  @brief  Set image height
@@ -622,12 +625,12 @@ MV_CAMCTRL_API int __stdcall MV_CC_SetHeight(IN void* handle, IN const unsigned 
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetAOIoffsetX(IN void* handle, IN OUT MVCC_INTVALUE* pstValue);
- *  @brief  ��ȡͼ��Xƫ��
- *  @param  void* handle                [IN]        ������
- *  @param  MVCC_INTVALUE* pstValue     [IN][OUT]   ���ظ��������й����Xƫ�Ƶ���Ϣ�ṹ��ָ��
- *  @return �ɹ�,����MV_OK,ʧ��,���ش�����
+ *  @brief  获取图像X偏移
+ *  @param  void* handle                [IN]        相机句柄
+ *  @param  MVCC_INTVALUE* pstValue     [IN][OUT]   返回给调用者有关相机X偏移的信息结构体指针
+ *  @return 成功,返回MV_OK,失败,返回错误码
  *  
- *          �ɲ��սӿ�MV_CC_GetWidth
+ *          可参照接口MV_CC_GetWidth
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetAOIoffsetX(IN void* handle, IN OUT MVCC_INTVALUE* pstValue);
  *  @brief  Get image X offset
@@ -641,10 +644,10 @@ MV_CAMCTRL_API int __stdcall MV_CC_GetAOIoffsetX(IN void* handle, IN OUT MVCC_IN
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetAOIoffsetX(IN void* handle, IN const unsigned int nValue);
- *  @brief  ����ͼ��AOIƫ��
- *  @param  void* handle                [IN]        ������
- *          const unsigned int nValue   [IN]        ��Ҫ���õ����AOI��ֵ
- *  @return �ɹ�,����MV_OK,�������AOIƫ�ƽ������Ϊ��Ӧֵ��ʧ��,���ش�����
+ *  @brief  设置图像AOI偏移
+ *  @param  void* handle                [IN]        相机句柄
+ *          const unsigned int nValue   [IN]        想要设置的相机AOI的值
+ *  @return 成功,返回MV_OK,并且相机AOI偏移将会更改为相应值，失败,返回错误码
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetAOIoffsetX(IN void* handle, IN const unsigned int nValue);
  *  @brief  Set image X offset
@@ -656,12 +659,12 @@ MV_CAMCTRL_API int __stdcall MV_CC_SetAOIoffsetX(IN void* handle, IN const unsig
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetAOIoffsetY(IN void* handle, IN OUT MVCC_INTVALUE* pstValue);
- *  @brief  ��ȡͼ��Yƫ��
- *  @param  void* handle                [IN]        ������
- *  @param  MVCC_INTVALUE* pstValue     [IN][OUT]   ���ظ��������й����Yƫ�Ƶ���Ϣ�ṹ��ָ��
- *  @return �ɹ�,����MV_OK,ʧ��,���ش�����
+ *  @brief  获取图像Y偏移
+ *  @param  void* handle                [IN]        相机句柄
+ *  @param  MVCC_INTVALUE* pstValue     [IN][OUT]   返回给调用者有关相机Y偏移的信息结构体指针
+ *  @return 成功,返回MV_OK,失败,返回错误码
  *  
- *          �ɲ��սӿ�MV_CC_GetWidth
+ *          可参照接口MV_CC_GetWidth
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetAOIoffsetY(IN void* handle, IN OUT MVCC_INTVALUE* pstValue);
  *  @brief  Get image Y offset
@@ -675,10 +678,10 @@ MV_CAMCTRL_API int __stdcall MV_CC_GetAOIoffsetY(IN void* handle, IN OUT MVCC_IN
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetAOIoffsetX(IN void* handle, IN const unsigned int nValue);
- *  @brief  ����ͼ��AOIƫ��
- *  @param  void* handle                [IN]        ������
- *          const unsigned int nValue   [IN]        ��Ҫ���õ����AOI��ֵ
- *  @return �ɹ�,����MV_OK,�������AOIƫ�ƽ������Ϊ��Ӧֵ��ʧ��,���ش�����
+ *  @brief  设置图像AOI偏移
+ *  @param  void* handle                [IN]        相机句柄
+ *          const unsigned int nValue   [IN]        想要设置的相机AOI的值
+ *  @return 成功,返回MV_OK,并且相机AOI偏移将会更改为相应值，失败,返回错误码
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetAOIoffsetY(IN void* handle, IN const unsigned int nValue);
  *  @brief  Set image Y offset
@@ -690,12 +693,12 @@ MV_CAMCTRL_API int __stdcall MV_CC_SetAOIoffsetY(IN void* handle, IN const unsig
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetAutoExposureTimeLower(IN void* handle, IN OUT MVCC_INTVALUE* pstValue);
- *  @brief  ��ȡ�ع�����
- *  @param  void* handle                [IN]        ������
- *  @param  MVCC_INTVALUE* pstValue     [IN][OUT]   ���ظ��������й�����ع�ֵ���޽ṹ��ָ��
- *  @return �ɹ�,����MV_OK,ʧ��,���ش�����
+ *  @brief  获取曝光下限
+ *  @param  void* handle                [IN]        相机句柄
+ *  @param  MVCC_INTVALUE* pstValue     [IN][OUT]   返回给调用者有关相机曝光值下限结构体指针
+ *  @return 成功,返回MV_OK,失败,返回错误码
  *  
- *          �ɲ��սӿ�MV_CC_GetWidth
+ *          可参照接口MV_CC_GetWidth
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetAutoExposureTimeLower(IN void* handle, IN OUT MVCC_INTVALUE* pstValue);
  *  @brief  Get exposure lower limit
@@ -709,10 +712,10 @@ MV_CAMCTRL_API int __stdcall MV_CC_GetAutoExposureTimeLower(IN void* handle, IN 
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetAutoExposureTimeLower(IN void* handle, IN const unsigned int nValue);
- *  @brief  �����ع�ֵ����
- *  @param  void* handle                [IN]        ������
- *          const unsigned int nValue   [IN]        ��Ҫ���õ��ع�ֵ����
- *  @return �ɹ�,����MV_OK,��������ع����޽������Ϊ��Ӧֵ��ʧ��,���ش�����
+ *  @brief  设置曝光值下限
+ *  @param  void* handle                [IN]        相机句柄
+ *          const unsigned int nValue   [IN]        想要设置的曝光值下限
+ *  @return 成功,返回MV_OK,并且相机曝光下限将会更改为相应值，失败,返回错误码
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetAutoExposureTimeLower(IN void* handle, IN const unsigned int nValue);
  *  @brief  Set exposure lower limit
@@ -724,12 +727,12 @@ MV_CAMCTRL_API int __stdcall MV_CC_SetAutoExposureTimeLower(IN void* handle, IN 
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetAutoExposureTimeUpper(IN void* handle, IN OUT MVCC_INTVALUE* pstValue);
- *  @brief  ��ȡ�ع�����
- *  @param  void* handle                [IN]        ������
- *  @param  MVCC_INTVALUE* pstValue     [IN][OUT]   ���ظ��������й�����ع�ֵ���޽ṹ��ָ��
- *  @return �ɹ�,����MV_OK,ʧ��,���ش�����
+ *  @brief  获取曝光上限
+ *  @param  void* handle                [IN]        相机句柄
+ *  @param  MVCC_INTVALUE* pstValue     [IN][OUT]   返回给调用者有关相机曝光值上限结构体指针
+ *  @return 成功,返回MV_OK,失败,返回错误码
  *  
- *          �ɲ��սӿ�MV_CC_GetWidth
+ *          可参照接口MV_CC_GetWidth
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetAutoExposureTimeUpper(IN void* handle, IN OUT MVCC_INTVALUE* pstValue);
  *  @brief  Get exposure upper limit
@@ -743,10 +746,10 @@ MV_CAMCTRL_API int __stdcall MV_CC_GetAutoExposureTimeUpper(IN void* handle, IN 
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetAutoExposureTimeUpper(IN void* handle, IN const unsigned int nValue);
- *  @brief  �����ع�ֵ����
- *  @param  void* handle                [IN]        ������
- *          const unsigned int nValue   [IN]        ��Ҫ���õ��ع�ֵ����
- *  @return �ɹ�,����MV_OK,��������ع����޽������Ϊ��Ӧֵ��ʧ��,���ش�����
+ *  @brief  设置曝光值上限
+ *  @param  void* handle                [IN]        相机句柄
+ *          const unsigned int nValue   [IN]        想要设置的曝光值上限
+ *  @return 成功,返回MV_OK,并且相机曝光上限将会更改为相应值，失败,返回错误码
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetAutoExposureTimeUpper(IN void* handle, IN const unsigned int nValue);
  *  @brief  Set exposure upper limit
@@ -758,12 +761,12 @@ MV_CAMCTRL_API int __stdcall MV_CC_SetAutoExposureTimeUpper(IN void* handle, IN 
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetBrightness(IN void* handle, IN OUT MVCC_INTVALUE* pstValue);
- *  @brief  ��ȡ����ֵ
- *  @param  void* handle                [IN]        ������
- *  @param  MVCC_INTVALUE* pstValue     [IN][OUT]   ���ظ��������й�������Ƚṹ��ָ��
- *  @return �ɹ�,����MV_OK,ʧ��,���ش�����
+ *  @brief  获取亮度值
+ *  @param  void* handle                [IN]        相机句柄
+ *  @param  MVCC_INTVALUE* pstValue     [IN][OUT]   返回给调用者有关相机亮度结构体指针
+ *  @return 成功,返回MV_OK,失败,返回错误码
  *  
- *          �ɲ��սӿ�MV_CC_GetWidth
+ *          可参照接口MV_CC_GetWidth
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetBrightness(IN void* handle, IN OUT MVCC_INTVALUE* pstValue);
  *  @brief  Get brightness
@@ -777,10 +780,10 @@ MV_CAMCTRL_API int __stdcall MV_CC_GetBrightness(IN void* handle, IN OUT MVCC_IN
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetBrightness(IN void* handle, IN const unsigned int nValue);
- *  @brief  ��������ֵ
- *  @param  void* handle                [IN]        ������
- *          const unsigned int nValue   [IN]        ��Ҫ���õ�����ֵ
- *  @return �ɹ�,����MV_OK,����������Ƚ������Ϊ��Ӧֵ��ʧ��,���ش�����
+ *  @brief  设置亮度值
+ *  @param  void* handle                [IN]        相机句柄
+ *          const unsigned int nValue   [IN]        想要设置的亮度值
+ *  @return 成功,返回MV_OK,并且相机亮度将会更改为相应值，失败,返回错误码
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetBrightness(IN void* handle, IN const unsigned int nValue);
  *  @brief  Set brightness
@@ -792,16 +795,16 @@ MV_CAMCTRL_API int __stdcall MV_CC_SetBrightness(IN void* handle, IN const unsig
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetFrameRate(IN void* handle, IN OUT MVCC_FLOATVALUE* pstValue);
- *  @brief  ��ȡ֡��
- *  @param  void* handle                [IN]        ������
- *          MVCC_FLOATVALUE* pstValue   [IN][OUT]   ���ظ��������й����֡�ʵ���Ϣ�ṹ��ָ��
- *          ���ص�pstValue�ṹ�������
- *                                      float           fCurValue;      // ��ʾ�����ǰ��֡��
- *                                      float           fMax;           // ��ʾ����������õ����֡��
- *                                      float           fMin;           // ��ʾ����������õ���С֡��
- *  @return �ɹ�,����MV_OK,�������Ӧ������Ϣ�Ľṹ��, ʧ��, ���ش�����
+ *  @brief  获取帧率
+ *  @param  void* handle                [IN]        相机句柄
+ *          MVCC_FLOATVALUE* pstValue   [IN][OUT]   返回给调用者有关相机帧率的信息结构体指针
+ *          返回的pstValue结构体的意义
+ *                                      float           fCurValue;      // 表示相机当前的帧率
+ *                                      float           fMax;           // 表示相机允许设置的最大帧率
+ *                                      float           fMin;           // 表示相机允许设置的最小帧率
+ *  @return 成功,返回MV_OK,并获得相应参数信息的结构体, 失败, 返回错误码
  *  
- *          ���������ͽṹ������Ľӿڿɲ��մ˽ӿ�
+ *          其他浮点型结构体参数的接口可参照此接口
  
  * @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetFrameRate(IN void* handle, IN OUT MVCC_FLOATVALUE* pstValue);
  *  @brief  Get Frame Rate
@@ -819,10 +822,10 @@ MV_CAMCTRL_API int __stdcall MV_CC_GetFrameRate(IN void* handle, IN OUT MVCC_FLO
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetFrameRate(IN void* handle, IN const float fValue);
- *  @brief  ����֡��
- *  @param  void* handle                [IN]        ������
- *          const float fValue          [IN]        ��Ҫ���õ����֡��
- *  @return �ɹ�,����MV_OK,�������֡�ʽ������Ϊ��Ӧֵ��ʧ��,���ش�����
+ *  @brief  设置帧率
+ *  @param  void* handle                [IN]        相机句柄
+ *          const float fValue          [IN]        想要设置的相机帧率
+ *  @return 成功,返回MV_OK,并且相机帧率将会更改为相应值，失败,返回错误码
  
  * @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetFrameRate(IN void* handle, IN const float fValue);
  *  @brief  Set frame rate
@@ -834,16 +837,16 @@ MV_CAMCTRL_API int __stdcall MV_CC_SetFrameRate(IN void* handle, IN const float 
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetGain(IN void* handle, IN OUT MVCC_FLOATVALUE* pstValue);
- *  @brief  ��ȡ����
- *  @param  void* handle                [IN]        ������
- *          MVCC_FLOATVALUE* pstValue   [IN][OUT]   ���ظ��������й�����������Ϣ�ṹ��ָ��
- *          ���ص�pstValue�ṹ�������
- *                                      float           fCurValue;      // ��ʾ�����ǰ��֡��
- *                                      float           fMax;           // ��ʾ����������õ����֡��
- *                                      float           fMin;           // ��ʾ����������õ���С֡��
- *  @return �ɹ�,����MV_OK,�������Ӧ������Ϣ�Ľṹ��, ʧ��, ���ش�����
+ *  @brief  获取增益
+ *  @param  void* handle                [IN]        相机句柄
+ *          MVCC_FLOATVALUE* pstValue   [IN][OUT]   返回给调用者有关相机增益的信息结构体指针
+ *          返回的pstValue结构体的意义
+ *                                      float           fCurValue;      // 表示相机当前的帧率
+ *                                      float           fMax;           // 表示相机允许设置的最大帧率
+ *                                      float           fMin;           // 表示相机允许设置的最小帧率
+ *  @return 成功,返回MV_OK,并获得相应参数信息的结构体, 失败, 返回错误码
  *  
- *          ���������ͽṹ������Ľӿڿɲ��մ˽ӿ�
+ *          其他浮点型结构体参数的接口可参照此接口
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetGain(IN void* handle, IN OUT MVCC_FLOATVALUE* pstValue);
  *  @brief  Get Gain
@@ -861,10 +864,10 @@ MV_CAMCTRL_API int __stdcall MV_CC_GetGain(IN void* handle, IN OUT MVCC_FLOATVAL
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetGain(IN void* handle, IN const float fValue);
- *  @brief  ����֡��
- *  @param  void* handle                [IN]        ������
- *          const float fValue          [IN]        ��Ҫ���õ����֡��
- *  @return �ɹ�,����MV_OK,�������֡�ʽ������Ϊ��Ӧֵ��ʧ��,���ش�����
+ *  @brief  设置帧率
+ *  @param  void* handle                [IN]        相机句柄
+ *          const float fValue          [IN]        想要设置的相机帧率
+ *  @return 成功,返回MV_OK,并且相机帧率将会更改为相应值，失败,返回错误码
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetGain(IN void* handle, IN const float fValue);
  *  @brief  Set Gain
@@ -876,16 +879,16 @@ MV_CAMCTRL_API int __stdcall MV_CC_SetGain(IN void* handle, IN const float fValu
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetExposureTime(IN void* handle, IN OUT MVCC_FLOATVALUE* pstValue);
- *  @brief  ��ȡ�ع�ʱ��
- *  @param  void* handle                [IN]        ������
- *          MVCC_FLOATVALUE* pstValue   [IN][OUT]   ���ظ��������й�����ع�ʱ�����Ϣ�ṹ��ָ��
- *          ���ص�pstValue�ṹ�������
- *                                      float           fCurValue;      // ��ʾ�����ǰ��֡��
- *                                      float           fMax;           // ��ʾ����������õ����֡��
- *                                      float           fMin;           // ��ʾ����������õ���С֡��
- *  @return �ɹ�,����MV_OK,�������Ӧ������Ϣ�Ľṹ��, ʧ��, ���ش�����
+ *  @brief  获取曝光时间
+ *  @param  void* handle                [IN]        相机句柄
+ *          MVCC_FLOATVALUE* pstValue   [IN][OUT]   返回给调用者有关相机曝光时间的信息结构体指针
+ *          返回的pstValue结构体的意义
+ *                                      float           fCurValue;      // 表示相机当前的帧率
+ *                                      float           fMax;           // 表示相机允许设置的最大帧率
+ *                                      float           fMin;           // 表示相机允许设置的最小帧率
+ *  @return 成功,返回MV_OK,并获得相应参数信息的结构体, 失败, 返回错误码
  *  
- *          ���������ͽṹ������Ľӿڿɲ��մ˽ӿ�
+ *          其他浮点型结构体参数的接口可参照此接口
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetExposureTime(IN void* handle, IN OUT MVCC_FLOATVALUE* pstValue);
  *  @brief  Get exposure time
@@ -903,10 +906,10 @@ MV_CAMCTRL_API int __stdcall MV_CC_GetExposureTime(IN void* handle, IN OUT MVCC_
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetExposureTime(IN void* handle, IN const float fValue);
- *  @brief  �����ع�ʱ��
- *  @param  void* handle                [IN]        ������
- *          const float fValue          [IN]        ��Ҫ���õ����֡��
- *  @return �ɹ�,����MV_OK,�������֡�ʽ������Ϊ��Ӧֵ��ʧ��,���ش�����
+ *  @brief  设置曝光时间
+ *  @param  void* handle                [IN]        相机句柄
+ *          const float fValue          [IN]        想要设置的相机帧率
+ *  @return 成功,返回MV_OK,并且相机帧率将会更改为相应值，失败,返回错误码
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetExposureTime(IN void* handle, IN const float fValue);
  *  @brief  Set exposure time
@@ -918,16 +921,16 @@ MV_CAMCTRL_API int __stdcall MV_CC_SetExposureTime(IN void* handle, IN const flo
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetPixelFormat(IN void* handle, IN OUT MVCC_ENUMVALUE* pstValue);
- *  @brief  ��ȡ���ظ�ʽ
- *  @param  void* handle                [IN]        ������
- *          MVCC_ENUMVALUE* pstValue    [IN][OUT]   ���ظ������ߵ��й����ظ�ʽ����Ϣ�ṹ��ָ��
- *          ���ص�pstValue�ṹ�������
- *          unsigned int    nCurValue;                              //  �����ǰ�����ظ�ʽ����ö������,����˵PixelType_Gvsp_Mono8, �����õ���������ֵ,������ֵ����PixelType.h��MvGvspPixelTypeö������
- *          unsigned int    nSupportedNum;                          //  ���֧�ֵ����ظ�ʽ�ĸ���
- *          unsigned int    nSupportValue[MV_MAX_XML_SYMBOLIC_NUM]; //  �������֧�ֵ����ظ�ʽ��Ӧ������ֵ�б�������Ҫ�������ظ�ʽʱ��������������������е�һ�֣�������Ч
- *  @return �ɹ�,����MV_OK,�������Ӧ������Ϣ�Ľṹ��, ʧ��, ���ش�����
+ *  @brief  获取像素格式
+ *  @param  void* handle                [IN]        相机句柄
+ *          MVCC_ENUMVALUE* pstValue    [IN][OUT]   返回给调用者的有关像素格式的信息结构体指针
+ *          返回的pstValue结构体的意义
+ *          unsigned int    nCurValue;                              //  相机当前的像素格式，是枚举类型,比如说PixelType_Gvsp_Mono8, 这里获得的是其整型值,具体数值参照PixelType.h的MvGvspPixelType枚举类型
+ *          unsigned int    nSupportedNum;                          //  相机支持的像素格式的个数
+ *          unsigned int    nSupportValue[MV_MAX_XML_SYMBOLIC_NUM]; //  相机所有支持的像素格式对应的整型值列表，后面要设置像素格式时，参数必须是这个数组中的一种，否则无效
+ *  @return 成功,返回MV_OK,并获得相应参数信息的结构体, 失败, 返回错误码
  *  
-            ����ö�����Ͳ����ӿڿɲ��մ˽ӿڣ��й���Ӧ������ö�����Ͷ�Ӧ������ֵ�����PixelType.h �� CameraParams.h����Ӧ�Ķ���
+            其他枚举类型参数接口可参照此接口，有关相应参数的枚举类型对应的整型值请查找PixelType.h 和 CameraParams.h中相应的定义
  
  * @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetPixelFormat(IN void* handle, IN OUT MVCC_ENUMVALUE* pstValue);
  *  @brief  Get Pixel Format
@@ -945,12 +948,12 @@ MV_CAMCTRL_API int __stdcall MV_CC_GetPixelFormat(IN void* handle, IN OUT MVCC_E
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetPixelFormat(IN void* handle, IN const unsigned int nValue);
- *  @brief  �������ظ�ʽ
- *  @param  void* handle                [IN]        ������
- *          const unsigned int nValue   [IN]        Ҫ���õ����ظ�ʽ��Ӧ������ֵ�����ô˽ӿ�ʱ����ֱ����дö��ֵ����MV_CC_SetPixelFormat(m_handle, PixelType_Gvsp_RGB8_Packed);
- *  @return �ɹ�,����MV_OK,����������ظ�ʽ�������Ϊ��Ӧֵ��ʧ��,���ش�����
+ *  @brief  设置像素格式
+ *  @param  void* handle                [IN]        相机句柄
+ *          const unsigned int nValue   [IN]        要设置的像素格式对应的整型值，调用此接口时可以直接填写枚举值，如MV_CC_SetPixelFormat(m_handle, PixelType_Gvsp_RGB8_Packed);
+ *  @return 成功,返回MV_OK,并且相机像素格式将会更改为相应值，失败,返回错误码
  *  
- *          Ҫ���õ�ö�����ͱ�����Get�ӿڷ��ص�nSupportValue[MV_MAX_XML_SYMBOLIC_NUM]�е�һ�֣������ʧ��
+ *          要设置的枚举类型必须是Get接口返回的nSupportValue[MV_MAX_XML_SYMBOLIC_NUM]中的一种，否则会失败
  
  * @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetPixelFormat(IN void* handle, IN const unsigned int nValue);
  *  @brief  Set Pixel Format
@@ -964,12 +967,12 @@ MV_CAMCTRL_API int __stdcall MV_CC_SetPixelFormat(IN void* handle, IN const unsi
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetAcquisitionMode(IN void* handle, IN OUT MVCC_ENUMVALUE* pstValue);
- *  @brief  ��ȡ�ɼ�ģʽ
- *  @param  void* handle                [IN]        ������
- *          MVCC_ENUMVALUE* pstValue    [IN][OUT]   ���ظ������ߵ��йزɼ�ģʽ����Ϣ�ṹ��ָ��
- *  @return �ɹ�,����MV_OK,�������Ӧ������Ϣ�Ľṹ��, ʧ��, ���ش�����
+ *  @brief  获取采集模式
+ *  @param  void* handle                [IN]        相机句柄
+ *          MVCC_ENUMVALUE* pstValue    [IN][OUT]   返回给调用者的有关采集模式的信息结构体指针
+ *  @return 成功,返回MV_OK,并获得相应参数信息的结构体, 失败, 返回错误码
  *  
-            �ɲ��սӿ�MV_CC_GetPixelFormat���ο� CameraParam.h �е� MV_CAM_ACQUISITION_MODE ����
+            可参照接口MV_CC_GetPixelFormat，参考 CameraParam.h 中的 MV_CAM_ACQUISITION_MODE 定义
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetAcquisitionMode(IN void* handle, IN OUT MVCC_ENUMVALUE* pstValue);
  *  @brief  Get acquisition mode
@@ -983,10 +986,10 @@ MV_CAMCTRL_API int __stdcall MV_CC_GetAcquisitionMode(IN void* handle, IN OUT MV
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetAcquisitionMode(IN void* handle, IN const unsigned int nValue);
- *  @brief  �������ظ�ʽ
- *  @param  void* handle                [IN]        ������
- *          const unsigned int nValue   [IN]        Ҫ���õĲɼ�ģʽ��Ӧ������ֵ
- *  @return �ɹ�,����MV_OK,��������ɼ�ģʽ�������Ϊ��Ӧֵ��ʧ��,���ش�����
+ *  @brief  设置像素格式
+ *  @param  void* handle                [IN]        相机句柄
+ *          const unsigned int nValue   [IN]        要设置的采集模式对应的整型值
+ *  @return 成功,返回MV_OK,并且相机采集模式将会更改为相应值，失败,返回错误码
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetAcquisitionMode(IN void* handle, IN const unsigned int nValue);
  *  @brief  Set acquisition mode
@@ -998,12 +1001,12 @@ MV_CAMCTRL_API int __stdcall MV_CC_SetAcquisitionMode(IN void* handle, IN const 
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetGainMode(IN void* handle, IN OUT MVCC_ENUMVALUE* pstValue);
- *  @brief  ��ȡ����ģʽ
- *  @param  void* handle                [IN]        ������
- *          MVCC_ENUMVALUE* pstValue    [IN][OUT]   ���ظ������ߵ��й�����ģʽ����Ϣ�ṹ��ָ��
- *  @return �ɹ�,����MV_OK,�������Ӧ������Ϣ�Ľṹ��, ʧ��, ���ش�����
+ *  @brief  获取增益模式
+ *  @param  void* handle                [IN]        相机句柄
+ *          MVCC_ENUMVALUE* pstValue    [IN][OUT]   返回给调用者的有关增益模式的信息结构体指针
+ *  @return 成功,返回MV_OK,并获得相应参数信息的结构体, 失败, 返回错误码
  *  
-            �ɲ��սӿ�MV_CC_GetPixelFormat���ο� CameraParam.h �е� MV_CAM_GAIN_MODE ����
+            可参照接口MV_CC_GetPixelFormat，参考 CameraParam.h 中的 MV_CAM_GAIN_MODE 定义
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetGainMode(IN void* handle, IN OUT MVCC_ENUMVALUE* pstValue);
  *  @brief  Get gain mode
@@ -1017,10 +1020,10 @@ MV_CAMCTRL_API int __stdcall MV_CC_GetGainMode(IN void* handle, IN OUT MVCC_ENUM
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetGainMode(IN void* handle, IN const unsigned int nValue);
- *  @brief  ��������ģʽ
- *  @param  void* handle                [IN]        ������
- *          const unsigned int nValue   [IN]        Ҫ���õ�����ģʽ��Ӧ������ֵ
- *  @return �ɹ�,����MV_OK,�����������ģʽ�������Ϊ��Ӧֵ��ʧ��,���ش�����
+ *  @brief  设置增益模式
+ *  @param  void* handle                [IN]        相机句柄
+ *          const unsigned int nValue   [IN]        要设置的增益模式对应的整型值
+ *  @return 成功,返回MV_OK,并且相机增益模式将会更改为相应值，失败,返回错误码
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetGainMode(IN void* handle, IN const unsigned int nValue);
  *  @brief  Set gain mode
@@ -1032,12 +1035,12 @@ MV_CAMCTRL_API int __stdcall MV_CC_SetGainMode(IN void* handle, IN const unsigne
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetExposureAutoMode(IN void* handle, IN OUT MVCC_ENUMVALUE* pstValue);
- *  @brief  ��ȡ�Զ��ع�ģʽ
- *  @param  void* handle                [IN]        ������
- *          MVCC_ENUMVALUE* pstValue    [IN][OUT]   ���ظ������ߵ��й��Զ��ع�ģʽ����Ϣ�ṹ��ָ��
- *  @return �ɹ�,����MV_OK,�������Ӧ������Ϣ�Ľṹ��, ʧ��, ���ش�����
+ *  @brief  获取自动曝光模式
+ *  @param  void* handle                [IN]        相机句柄
+ *          MVCC_ENUMVALUE* pstValue    [IN][OUT]   返回给调用者的有关自动曝光模式的信息结构体指针
+ *  @return 成功,返回MV_OK,并获得相应参数信息的结构体, 失败, 返回错误码
  *  
-            �ɲ��սӿ�MV_CC_GetPixelFormat���ο� CameraParam.h �е� MV_CAM_EXPOSURE_AUTO_MODE ����
+            可参照接口MV_CC_GetPixelFormat，参考 CameraParam.h 中的 MV_CAM_EXPOSURE_AUTO_MODE 定义
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetExposureAutoMode(IN void* handle, IN OUT MVCC_ENUMVALUE* pstValue);
  *  @brief  Get auto exposure mode
@@ -1051,10 +1054,10 @@ MV_CAMCTRL_API int __stdcall MV_CC_GetExposureAutoMode(IN void* handle, IN OUT M
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetExposureAutoMode(IN void* handle, IN const unsigned int nValue);
- *  @brief  �����Զ��ع�ģʽ
- *  @param  void* handle                [IN]        ������
- *          const unsigned int nValue   [IN]        Ҫ���õ��Զ��ع�ģʽ��Ӧ������ֵ
- *  @return �ɹ�,����MV_OK,��������Զ��ع�ģʽ�������Ϊ��Ӧֵ��ʧ��,���ش�����
+ *  @brief  设置自动曝光模式
+ *  @param  void* handle                [IN]        相机句柄
+ *          const unsigned int nValue   [IN]        要设置的自动曝光模式对应的整型值
+ *  @return 成功,返回MV_OK,并且相机自动曝光模式将会更改为相应值，失败,返回错误码
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetExposureAutoMode(IN void* handle, IN const unsigned int nValue);
  *  @brief  Set auto exposure mode
@@ -1066,12 +1069,12 @@ MV_CAMCTRL_API int __stdcall MV_CC_SetExposureAutoMode(IN void* handle, IN const
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetTriggerMode(IN void* handle, IN OUT MVCC_ENUMVALUE* pstValue);
- *  @brief  ��ȡ����ģʽ
- *  @param  void* handle                [IN]        ������
- *          MVCC_ENUMVALUE* pstValue    [IN][OUT]   ���ظ������ߵ��йش���ģʽ����Ϣ�ṹ��ָ��
- *  @return �ɹ�,����MV_OK,�������Ӧ������Ϣ�Ľṹ��, ʧ��, ���ش�����
+ *  @brief  获取触发模式
+ *  @param  void* handle                [IN]        相机句柄
+ *          MVCC_ENUMVALUE* pstValue    [IN][OUT]   返回给调用者的有关触发模式的信息结构体指针
+ *  @return 成功,返回MV_OK,并获得相应参数信息的结构体, 失败, 返回错误码
  *  
-            �ɲ��սӿ�MV_CC_GetPixelFormat���ο� CameraParam.h �е� MV_CAM_TRIGGER_MODE ����
+            可参照接口MV_CC_GetPixelFormat，参考 CameraParam.h 中的 MV_CAM_TRIGGER_MODE 定义
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetTriggerMode(IN void* handle, IN OUT MVCC_ENUMVALUE* pstValue);
  *  @brief  Get trigger mode
@@ -1085,10 +1088,10 @@ MV_CAMCTRL_API int __stdcall MV_CC_GetTriggerMode(IN void* handle, IN OUT MVCC_E
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetTriggerMode(IN void* handle, IN const unsigned int nValue);
- *  @brief  ���ô���ģʽ
- *  @param  void* handle                [IN]        ������
- *          const unsigned int nValue   [IN]        Ҫ���õĴ���ģʽ��Ӧ������ֵ
- *  @return �ɹ�,����MV_OK,�����������ģʽ�������Ϊ��Ӧֵ��ʧ��,���ش�����
+ *  @brief  设置触发模式
+ *  @param  void* handle                [IN]        相机句柄
+ *          const unsigned int nValue   [IN]        要设置的触发模式对应的整型值
+ *  @return 成功,返回MV_OK,并且相机触发模式将会更改为相应值，失败,返回错误码
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetTriggerMode(IN void* handle, IN const unsigned int nValue);
  *  @brief  Set trigger mode
@@ -1100,12 +1103,12 @@ MV_CAMCTRL_API int __stdcall MV_CC_SetTriggerMode(IN void* handle, IN const unsi
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetTriggerDelay(IN void* handle, IN OUT MVCC_FLOATVALUE* pstValue);
- *  @brief  ��ȡ������ʱ
- *  @param  void* handle                [IN]        ������
- *          MVCC_FLOATVALUE* pstValue   [IN][OUT]   ���ظ��������й����������ʱ����Ϣ�ṹ��ָ��
- *  @return �ɹ�,����MV_OK,�������Ӧ������Ϣ�Ľṹ��, ʧ��, ���ش�����
+ *  @brief  获取触发延时
+ *  @param  void* handle                [IN]        相机句柄
+ *          MVCC_FLOATVALUE* pstValue   [IN][OUT]   返回给调用者有关相机触发延时的信息结构体指针
+ *  @return 成功,返回MV_OK,并获得相应参数信息的结构体, 失败, 返回错误码
  *  
- *          �ɲ��սӿ�MV_CC_GetFrameRate
+ *          可参照接口MV_CC_GetFrameRate
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetTriggerDelay(IN void* handle, IN OUT MVCC_FLOATVALUE* pstValue);
  *  @brief  Get tigger delay
@@ -1119,10 +1122,10 @@ MV_CAMCTRL_API int __stdcall MV_CC_GetTriggerDelay(IN void* handle, IN OUT MVCC_
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetTriggerDelay(IN void* handle, IN const float fValue);
- *  @brief  ���ô�����ʱ
- *  @param  void* handle                [IN]        ������
- *          const float fValue          [IN]        ��Ҫ���õ����������ʱ
- *  @return �ɹ�,����MV_OK,�������������ʱ�������Ϊ��Ӧֵ��ʧ��,���ش�����
+ *  @brief  设置触发延时
+ *  @param  void* handle                [IN]        相机句柄
+ *          const float fValue          [IN]        想要设置的相机触发延时
+ *  @return 成功,返回MV_OK,并且相机触发延时将会更改为相应值，失败,返回错误码
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetTriggerDelay(IN void* handle, IN const float fValue);
  *  @brief  Set tigger delay
@@ -1134,12 +1137,12 @@ MV_CAMCTRL_API int __stdcall MV_CC_SetTriggerDelay(IN void* handle, IN const flo
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetTriggerSource(IN void* handle, IN OUT MVCC_ENUMVALUE* pstValue);
- *  @brief  ��ȡ����Դ
- *  @param  void* handle                [IN]        ������
- *          MVCC_ENUMVALUE* pstValue    [IN][OUT]   ���ظ������ߵ��йش���Դ����Ϣ�ṹ��ָ��
- *  @return �ɹ�,����MV_OK,�������Ӧ������Ϣ�Ľṹ��, ʧ��, ���ش�����
+ *  @brief  获取触发源
+ *  @param  void* handle                [IN]        相机句柄
+ *          MVCC_ENUMVALUE* pstValue    [IN][OUT]   返回给调用者的有关触发源的信息结构体指针
+ *  @return 成功,返回MV_OK,并获得相应参数信息的结构体, 失败, 返回错误码
  *  
-            �ɲ��սӿ�MV_CC_GetPixelFormat���ο� CameraParam.h �е� MV_CAM_TRIGGER_SOURCE ����
+            可参照接口MV_CC_GetPixelFormat，参考 CameraParam.h 中的 MV_CAM_TRIGGER_SOURCE 定义
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetTriggerSource(IN void* handle, IN OUT MVCC_ENUMVALUE* pstValue);
  *  @brief  Get trigger source
@@ -1153,10 +1156,10 @@ MV_CAMCTRL_API int __stdcall MV_CC_GetTriggerSource(IN void* handle, IN OUT MVCC
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetTriggerSource(IN void* handle, IN const unsigned int nValue);
- *  @brief  ���ô���Դ
- *  @param  void* handle                [IN]        ������
- *          const unsigned int nValue   [IN]        Ҫ���õĴ���Դ��Ӧ������ֵ
- *  @return �ɹ�,����MV_OK,�����������Դ�������Ϊ��Ӧֵ��ʧ��,���ش�����
+ *  @brief  设置触发源
+ *  @param  void* handle                [IN]        相机句柄
+ *          const unsigned int nValue   [IN]        要设置的触发源对应的整型值
+ *  @return 成功,返回MV_OK,并且相机触发源将会更改为相应值，失败,返回错误码
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetTriggerSource(IN void* handle, IN const unsigned int nValue);
  *  @brief  Set trigger source
@@ -1168,9 +1171,9 @@ MV_CAMCTRL_API int __stdcall MV_CC_SetTriggerSource(IN void* handle, IN const un
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_TriggerSoftwareExecute(IN void* handle);
- *  @brief  ������һ�Σ��ӿڽ�����ѡ��Ĵ���ԴΪ��������ʱ��Ч��
- *  @param  void* handle                [IN]        ������
- *  @return �ɹ�,����MV_OK, ʧ��,���ش�����
+ *  @brief  软触发一次（接口仅在已选择的触发源为软件触发时有效）
+ *  @param  void* handle                [IN]        相机句柄
+ *  @return 成功,返回MV_OK, 失败,返回错误码
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_TriggerSoftwareExecute(IN void* handle);
  *  @brief  Execute software trigger once (this interface only valid when the trigger source is set to software)
@@ -1181,12 +1184,12 @@ MV_CAMCTRL_API int __stdcall MV_CC_TriggerSoftwareExecute(IN void* handle);
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetGammaSelector(IN void* handle, IN OUT MVCC_ENUMVALUE* pstValue);
- *  @brief  ��ȡGamma����
- *  @param  void* handle                [IN]        ������
- *          MVCC_ENUMVALUE* pstValue    [IN][OUT]   ���ظ������ߵ��й�Gamma���͵���Ϣ�ṹ��ָ��
- *  @return �ɹ�,����MV_OK,�������Ӧ������Ϣ�Ľṹ��, ʧ��, ���ش�����
+ *  @brief  获取Gamma类型
+ *  @param  void* handle                [IN]        相机句柄
+ *          MVCC_ENUMVALUE* pstValue    [IN][OUT]   返回给调用者的有关Gamma类型的信息结构体指针
+ *  @return 成功,返回MV_OK,并获得相应参数信息的结构体, 失败, 返回错误码
  *  
-            �ɲ��սӿ�MV_CC_GetPixelFormat���ο� CameraParam.h �е� MV_CAM_GAMMA_SELECTOR ����
+            可参照接口MV_CC_GetPixelFormat，参考 CameraParam.h 中的 MV_CAM_GAMMA_SELECTOR 定义
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetGammaSelector(IN void* handle, IN OUT MVCC_ENUMVALUE* pstValue);
  *  @brief  Get Gamma mode
@@ -1200,10 +1203,10 @@ MV_CAMCTRL_API int __stdcall MV_CC_GetGammaSelector(IN void* handle, IN OUT MVCC
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetGammaSelector(IN void* handle, IN const unsigned int nValue);
- *  @brief  ����Gamma����
- *  @param  void* handle                [IN]        ������
- *          const unsigned int nValue   [IN]        Ҫ���õ�Gamma���Ͷ�Ӧ������ֵ
- *  @return �ɹ�,����MV_OK,�������Gamma���ͽ������Ϊ��Ӧֵ��ʧ��,���ش�����
+ *  @brief  设置Gamma类型
+ *  @param  void* handle                [IN]        相机句柄
+ *          const unsigned int nValue   [IN]        要设置的Gamma类型对应的整型值
+ *  @return 成功,返回MV_OK,并且相机Gamma类型将会更改为相应值，失败,返回错误码
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetGammaSelector(IN void* handle, IN const unsigned int nValue);
  *  @brief  Set Gamma mode
@@ -1215,12 +1218,12 @@ MV_CAMCTRL_API int __stdcall MV_CC_SetGammaSelector(IN void* handle, IN const un
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetGamma(IN void* handle, IN OUT MVCC_FLOATVALUE* pstValue);
- *  @brief  ��ȡGammaֵ
- *  @param  void* handle                [IN]        ������
- *          MVCC_FLOATVALUE* pstValue   [IN][OUT]   ���ظ��������й����Gammaֵ����Ϣ�ṹ��ָ��
- *  @return �ɹ�,����MV_OK,�������Ӧ������Ϣ�Ľṹ��, ʧ��, ���ش�����
+ *  @brief  获取Gamma值
+ *  @param  void* handle                [IN]        相机句柄
+ *          MVCC_FLOATVALUE* pstValue   [IN][OUT]   返回给调用者有关相机Gamma值的信息结构体指针
+ *  @return 成功,返回MV_OK,并获得相应参数信息的结构体, 失败, 返回错误码
  *  
- *          �ɲ��սӿ�MV_CC_GetFrameRate
+ *          可参照接口MV_CC_GetFrameRate
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetGamma(IN void* handle, IN OUT MVCC_FLOATVALUE* pstValue);
  *  @brief  Get Gamma value
@@ -1234,10 +1237,10 @@ MV_CAMCTRL_API int __stdcall MV_CC_GetGamma(IN void* handle, IN OUT MVCC_FLOATVA
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetGamma(IN void* handle, IN const float fValue);
- *  @brief  ����Gammaֵ
- *  @param  void* handle                [IN]        ������
- *          const float fValue          [IN]        ��Ҫ���õ����Gammaֵ
- *  @return �ɹ�,����MV_OK,�������Gammaֵ�������Ϊ��Ӧֵ��ʧ��,���ش�����
+ *  @brief  设置Gamma值
+ *  @param  void* handle                [IN]        相机句柄
+ *          const float fValue          [IN]        想要设置的相机Gamma值
+ *  @return 成功,返回MV_OK,并且相机Gamma值将会更改为相应值，失败,返回错误码
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetGamma(IN void* handle, IN const float fValue);
  *  @brief  Set Gamma value
@@ -1249,12 +1252,12 @@ MV_CAMCTRL_API int __stdcall MV_CC_SetGamma(IN void* handle, IN const float fVal
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetSharpness(IN void* handle, IN OUT MVCC_INTVALUE* pstValue);
- *  @brief  ��ȡ���
- *  @param  void* handle                [IN]        ������
- *  @param  MVCC_INTVALUE* pstValue     [IN][OUT]   ���ظ��������й������Ƚṹ��ָ��
- *  @return �ɹ�,����MV_OK,ʧ��,���ش�����
+ *  @brief  获取锐度
+ *  @param  void* handle                [IN]        相机句柄
+ *  @param  MVCC_INTVALUE* pstValue     [IN][OUT]   返回给调用者有关相机锐度结构体指针
+ *  @return 成功,返回MV_OK,失败,返回错误码
  *  
- *          �ɲ��սӿ�MV_CC_GetWidth
+ *          可参照接口MV_CC_GetWidth
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetSharpness(IN void* handle, IN OUT MVCC_INTVALUE* pstValue);
  *  @brief  Get sharpness
@@ -1268,10 +1271,10 @@ MV_CAMCTRL_API int __stdcall MV_CC_GetSharpness(IN void* handle, IN OUT MVCC_INT
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetSharpness(IN void* handle, IN const unsigned int nValue);
- *  @brief  �������
- *  @param  void* handle                [IN]        ������
- *          const unsigned int nValue   [IN]        ��Ҫ���õ����
- *  @return �ɹ�,����MV_OK,���������Ƚ������Ϊ��Ӧֵ��ʧ��,���ش�����
+ *  @brief  设置锐度
+ *  @param  void* handle                [IN]        相机句柄
+ *          const unsigned int nValue   [IN]        想要设置的锐度
+ *  @return 成功,返回MV_OK,并且相机锐度将会更改为相应值，失败,返回错误码
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetSharpness(IN void* handle, IN const unsigned int nValue);
  *  @brief  Set sharpness
@@ -1283,12 +1286,12 @@ MV_CAMCTRL_API int __stdcall MV_CC_SetSharpness(IN void* handle, IN const unsign
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetHue(IN void* handle, IN OUT MVCC_INTVALUE* pstValue);
- *  @brief  ��ȡ�Ҷ�
- *  @param  void* handle                [IN]        ������
- *  @param  MVCC_INTVALUE* pstValue     [IN][OUT]   ���ظ��������й�����ҶȽṹ��ָ��
- *  @return �ɹ�,����MV_OK,ʧ��,���ش�����
+ *  @brief  获取灰度
+ *  @param  void* handle                [IN]        相机句柄
+ *  @param  MVCC_INTVALUE* pstValue     [IN][OUT]   返回给调用者有关相机灰度结构体指针
+ *  @return 成功,返回MV_OK,失败,返回错误码
  *  
- *          �ɲ��սӿ�MV_CC_GetWidth
+ *          可参照接口MV_CC_GetWidth
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetHue(IN void* handle, IN OUT MVCC_INTVALUE* pstValue);
  *  @brief  Get Hue
@@ -1302,10 +1305,10 @@ MV_CAMCTRL_API int __stdcall MV_CC_GetHue(IN void* handle, IN OUT MVCC_INTVALUE*
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetHue(IN void* handle, IN const unsigned int nValue);
- *  @brief  ���ûҶ�
- *  @param  void* handle                [IN]        ������
- *          const unsigned int nValue   [IN]        ��Ҫ���õĻҶ�
- *  @return �ɹ�,����MV_OK,��������ҶȽ������Ϊ��Ӧֵ��ʧ��,���ش�����
+ *  @brief  设置灰度
+ *  @param  void* handle                [IN]        相机句柄
+ *          const unsigned int nValue   [IN]        想要设置的灰度
+ *  @return 成功,返回MV_OK,并且相机灰度将会更改为相应值，失败,返回错误码
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetHue(IN void* handle, IN const unsigned int nValue);
  *  @brief  Set Hue
@@ -1317,12 +1320,12 @@ MV_CAMCTRL_API int __stdcall MV_CC_SetHue(IN void* handle, IN const unsigned int
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetSaturation(IN void* handle, IN OUT MVCC_INTVALUE* pstValue);
- *  @brief  ��ȡ���Ͷ�
- *  @param  void* handle                [IN]        ������
- *  @param  MVCC_INTVALUE* pstValue     [IN][OUT]   ���ظ��������й�������ͶȽṹ��ָ��
- *  @return �ɹ�,����MV_OK,ʧ��,���ش�����
+ *  @brief  获取饱和度
+ *  @param  void* handle                [IN]        相机句柄
+ *  @param  MVCC_INTVALUE* pstValue     [IN][OUT]   返回给调用者有关相机饱和度结构体指针
+ *  @return 成功,返回MV_OK,失败,返回错误码
  *  
- *          �ɲ��սӿ�MV_CC_GetWidth
+ *          可参照接口MV_CC_GetWidth
  
   *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetSaturation(IN void* handle, IN OUT MVCC_INTVALUE* pstValue);
  *  @brief  Get Saturation
@@ -1336,10 +1339,10 @@ MV_CAMCTRL_API int __stdcall MV_CC_GetSaturation(IN void* handle, IN OUT MVCC_IN
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetSaturation(IN void* handle, IN const unsigned int nValue);
- *  @brief  ���ñ��Ͷ�
- *  @param  void* handle                [IN]        ������
- *          const unsigned int nValue   [IN]        ��Ҫ���õı��Ͷ�
- *  @return �ɹ�,����MV_OK,����������ͶȽ������Ϊ��Ӧֵ��ʧ��,���ش�����
+ *  @brief  设置饱和度
+ *  @param  void* handle                [IN]        相机句柄
+ *          const unsigned int nValue   [IN]        想要设置的饱和度
+ *  @return 成功,返回MV_OK,并且相机饱和度将会更改为相应值，失败,返回错误码
  
 *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetSaturation(IN void* handle, IN const unsigned int nValue);
  *  @brief  Set Saturation
@@ -1351,12 +1354,12 @@ MV_CAMCTRL_API int __stdcall MV_CC_SetSaturation(IN void* handle, IN const unsig
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetBalanceWhiteAuto(IN void* handle, IN OUT MVCC_ENUMVALUE* pstValue);
- *  @brief  ��ȡ�Զ���ƽ��
- *  @param  void* handle                [IN]        ������
- *          MVCC_ENUMVALUE* pstValue    [IN][OUT]   ���ظ������ߵ��й��Զ���ƽ�����Ϣ�ṹ��ָ��
- *  @return �ɹ�,����MV_OK,�������Ӧ������Ϣ�Ľṹ��, ʧ��, ���ش�����
+ *  @brief  获取自动白平衡
+ *  @param  void* handle                [IN]        相机句柄
+ *          MVCC_ENUMVALUE* pstValue    [IN][OUT]   返回给调用者的有关自动白平衡的信息结构体指针
+ *  @return 成功,返回MV_OK,并获得相应参数信息的结构体, 失败, 返回错误码
  *  
-            �ɲ��սӿ�MV_CC_GetPixelFormat���ο� CameraParam.h �е� MV_CAM_BALANCEWHITE_AUTO ����
+            可参照接口MV_CC_GetPixelFormat，参考 CameraParam.h 中的 MV_CAM_BALANCEWHITE_AUTO 定义
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetBalanceWhiteAuto(IN void* handle, IN OUT MVCC_ENUMVALUE* pstValue);
  *  @brief  Get Auto white balance
@@ -1370,10 +1373,10 @@ MV_CAMCTRL_API int __stdcall MV_CC_GetBalanceWhiteAuto(IN void* handle, IN OUT M
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetBalanceWhiteAuto(IN void* handle, IN const unsigned int nValue);
- *  @brief  �����Զ���ƽ��
- *  @param  void* handle                [IN]        ������
- *          const unsigned int nValue   [IN]        Ҫ���õ��Զ���ƽ���Ӧ������ֵ
- *  @return �ɹ�,����MV_OK,��������Զ���ƽ�⽫�����Ϊ��Ӧֵ��ʧ��,���ش�����
+ *  @brief  设置自动白平衡
+ *  @param  void* handle                [IN]        相机句柄
+ *          const unsigned int nValue   [IN]        要设置的自动白平衡对应的整型值
+ *  @return 成功,返回MV_OK,并且相机自动白平衡将会更改为相应值，失败,返回错误码
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetBalanceWhiteAuto(IN void* handle, IN const unsigned int nValue);
  *  @brief  Set Auto white balance
@@ -1385,12 +1388,12 @@ MV_CAMCTRL_API int __stdcall MV_CC_SetBalanceWhiteAuto(IN void* handle, IN const
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetBalanceRatioRed(IN void* handle, IN OUT MVCC_INTVALUE* pstValue);
- *  @brief  ��ȡ��ƽ�� ��
- *  @param  void* handle                [IN]        ������
- *  @param  MVCC_INTVALUE* pstValue     [IN][OUT]   ���ظ��������й������ƽ�� ��ṹ��ָ��
- *  @return �ɹ�,����MV_OK,ʧ��,���ش�����
+ *  @brief  获取白平衡 红
+ *  @param  void* handle                [IN]        相机句柄
+ *  @param  MVCC_INTVALUE* pstValue     [IN][OUT]   返回给调用者有关相机白平衡 红结构体指针
+ *  @return 成功,返回MV_OK,失败,返回错误码
  *  
- *          �ɲ��սӿ�MV_CC_GetWidth
+ *          可参照接口MV_CC_GetWidth
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetBalanceRatioRed(IN void* handle, IN OUT MVCC_INTVALUE* pstValue);
  *  @brief  Get white balance red
@@ -1404,10 +1407,10 @@ MV_CAMCTRL_API int __stdcall MV_CC_GetBalanceRatioRed(IN void* handle, IN OUT MV
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetBalanceRatioRed(IN void* handle, IN const unsigned int nValue);
- *  @brief  ���ð�ƽ�� ��
- *  @param  void* handle                [IN]        ������
- *          const unsigned int nValue   [IN]        ��Ҫ���õİ�ƽ�� ��
- *  @return �ɹ�,����MV_OK,���������ƽ�� �콫�����Ϊ��Ӧֵ��ʧ��,���ش�����
+ *  @brief  设置白平衡 红
+ *  @param  void* handle                [IN]        相机句柄
+ *          const unsigned int nValue   [IN]        想要设置的白平衡 红
+ *  @return 成功,返回MV_OK,并且相机白平衡 红将会更改为相应值，失败,返回错误码
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetBalanceRatioRed(IN void* handle, IN const unsigned int nValue);
  *  @brief  Set white balance red
@@ -1419,12 +1422,12 @@ MV_CAMCTRL_API int __stdcall MV_CC_SetBalanceRatioRed(IN void* handle, IN const 
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetBalanceRatioGreen(IN void* handle, IN OUT MVCC_INTVALUE* pstValue);
- *  @brief  ��ȡ��ƽ�� ��
- *  @param  void* handle                [IN]        ������
- *  @param  MVCC_INTVALUE* pstValue     [IN][OUT]   ���ظ��������й������ƽ�� �̽ṹ��ָ��
- *  @return �ɹ�,����MV_OK,ʧ��,���ش�����
+ *  @brief  获取白平衡 绿
+ *  @param  void* handle                [IN]        相机句柄
+ *  @param  MVCC_INTVALUE* pstValue     [IN][OUT]   返回给调用者有关相机白平衡 绿结构体指针
+ *  @return 成功,返回MV_OK,失败,返回错误码
  *  
- *          �ɲ��սӿ�MV_CC_GetWidth
+ *          可参照接口MV_CC_GetWidth
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetBalanceRatioGreen(IN void* handle, IN OUT MVCC_INTVALUE* pstValue);
  *  @brief  Get white balance green
@@ -1438,10 +1441,10 @@ MV_CAMCTRL_API int __stdcall MV_CC_GetBalanceRatioGreen(IN void* handle, IN OUT 
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetBalanceRatioGreen(IN void* handle, IN const unsigned int nValue);
- *  @brief  ���ð�ƽ�� ��
- *  @param  void* handle                [IN]        ������
- *          const unsigned int nValue   [IN]        ��Ҫ���õİ�ƽ�� ��
- *  @return �ɹ�,����MV_OK,���������ƽ�� �̽������Ϊ��Ӧֵ��ʧ��,���ش�����
+ *  @brief  设置白平衡 绿
+ *  @param  void* handle                [IN]        相机句柄
+ *          const unsigned int nValue   [IN]        想要设置的白平衡 绿
+ *  @return 成功,返回MV_OK,并且相机白平衡 绿将会更改为相应值，失败,返回错误码
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetBalanceRatioGreen(IN void* handle, IN const unsigned int nValue);
  *  @brief  Set white balance green
@@ -1453,12 +1456,12 @@ MV_CAMCTRL_API int __stdcall MV_CC_SetBalanceRatioGreen(IN void* handle, IN cons
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetBalanceRatioBlue(IN void* handle, IN OUT MVCC_INTVALUE* pstValue);
- *  @brief  ��ȡ��ƽ�� ��
- *  @param  void* handle                [IN]        ������
- *  @param  MVCC_INTVALUE* pstValue     [IN][OUT]   ���ظ��������й������ƽ�� ���ṹ��ָ��
- *  @return �ɹ�,����MV_OK,ʧ��,���ش�����
+ *  @brief  获取白平衡 蓝
+ *  @param  void* handle                [IN]        相机句柄
+ *  @param  MVCC_INTVALUE* pstValue     [IN][OUT]   返回给调用者有关相机白平衡 蓝结构体指针
+ *  @return 成功,返回MV_OK,失败,返回错误码
  *  
- *          �ɲ��սӿ�MV_CC_GetWidth
+ *          可参照接口MV_CC_GetWidth
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetBalanceRatioBlue(IN void* handle, IN OUT MVCC_INTVALUE* pstValue);
  *  @brief  Get white balance blue
@@ -1472,10 +1475,10 @@ MV_CAMCTRL_API int __stdcall MV_CC_GetBalanceRatioBlue(IN void* handle, IN OUT M
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetBalanceRatioBlue(IN void* handle, IN const unsigned int nValue);
- *  @brief  ���ð�ƽ�� ��
- *  @param  void* handle                [IN]        ������
- *          const unsigned int nValue   [IN]        ��Ҫ���õİ�ƽ�� ��
- *  @return �ɹ�,����MV_OK,���������ƽ�� ���������Ϊ��Ӧֵ��ʧ��,���ش�����
+ *  @brief  设置白平衡 蓝
+ *  @param  void* handle                [IN]        相机句柄
+ *          const unsigned int nValue   [IN]        想要设置的白平衡 蓝
+ *  @return 成功,返回MV_OK,并且相机白平衡 蓝将会更改为相应值，失败,返回错误码
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetBalanceRatioBlue(IN void* handle, IN const unsigned int nValue);
  *  @brief  Set white balance blue
@@ -1487,12 +1490,12 @@ MV_CAMCTRL_API int __stdcall MV_CC_SetBalanceRatioBlue(IN void* handle, IN const
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetFrameSpecInfoAbility(IN void* handle, IN OUT MVCC_INTVALUE* pstValue);
- *  @brief  ��ȡˮӡ��Ϣ�ڰ�������Ϣ����
- *  @param  void* handle                [IN]        ������
- *  @param  MVCC_INTVALUE* pstValue     [IN][OUT]   ���ظ��������й����ˮӡ��Ϣ�ڰ�������Ϣ���ͽṹ��ָ��
- *  @return �ɹ�,����MV_OK,ʧ��,���ش�����
+ *  @brief  获取水印信息内包含的信息类型
+ *  @param  void* handle                [IN]        相机句柄
+ *  @param  MVCC_INTVALUE* pstValue     [IN][OUT]   返回给调用者有关相机水印信息内包含的信息类型结构体指针
+ *  @return 成功,返回MV_OK,失败,返回错误码
  *  
- *          �ɲ��սӿ�MV_CC_GetWidth
+ *          可参照接口MV_CC_GetWidth
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetFrameSpecInfoAbility(IN void* handle, IN OUT MVCC_INTVALUE* pstValue);
  *  @brief  Get information type included by frame stamp
@@ -1506,10 +1509,10 @@ MV_CAMCTRL_API int __stdcall MV_CC_GetFrameSpecInfoAbility(IN void* handle, IN O
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetFrameSpecInfoAbility(IN void* handle, IN const unsigned int nValue);
- *  @brief  ����ˮӡ��Ϣ�ڰ�������Ϣ����
- *  @param  void* handle                [IN]        ������
- *          const unsigned int nValue   [IN]        ��Ҫ���õ�ˮӡ��Ϣ�ڰ�������Ϣ����
- *  @return �ɹ�,����MV_OK,�������ˮӡ��Ϣ�ڰ�������Ϣ���ͻ����Ϊ��Ӧֵ��ʧ��,���ش�����
+ *  @brief  设置水印信息内包含的信息类型
+ *  @param  void* handle                [IN]        相机句柄
+ *          const unsigned int nValue   [IN]        想要设置的水印信息内包含的信息类型
+ *  @return 成功,返回MV_OK,并且相机水印信息内包含的信息类型会更改为相应值，失败,返回错误码
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetFrameSpecInfoAbility(IN void* handle, IN const unsigned int nValue);
  *  @brief  Set information type included by frame stamp
@@ -1521,10 +1524,10 @@ MV_CAMCTRL_API int __stdcall MV_CC_SetFrameSpecInfoAbility(IN void* handle, IN c
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetDeviceUserID(IN void* handle, IN OUT MVCC_STRINGVALUE* pstValue);
- *  @brief  ��ȡ�豸�Զ�������
- *  @param  void* handle                [IN]        ������
- *          MVCC_STRINGVALUE* pstValue  [IN OUT]    ���ظ��������й�������ֽṹ��ָ��
- *  @return �ɹ�,����MV_OK,���һ�ȡ��������Զ������֣�ʧ��,���ش�����
+ *  @brief  获取设备自定义名字
+ *  @param  void* handle                [IN]        相机句柄
+ *          MVCC_STRINGVALUE* pstValue  [IN OUT]    返回给调用者有关相机名字结构体指针
+ *  @return 成功,返回MV_OK,并且获取到相机的自定义名字，失败,返回错误码
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetDeviceUserID(IN void* handle, IN OUT MVCC_STRINGVALUE* pstValue);
  *  @brief  Get device user defined name
@@ -1536,10 +1539,10 @@ MV_CAMCTRL_API int __stdcall MV_CC_GetDeviceUserID(IN void* handle, IN OUT MVCC_
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetDeviceUserID(IN void* handle, IN const char* chValue);
- *  @brief  �����豸�Զ�������
- *  @param  void* handle                [IN]        ������
- *          IN const char* chValue      [IN]        �豸����
- *  @return �ɹ�,����MV_OK,���������豸�Զ������֣�ʧ��,���ش�����
+ *  @brief  设置设备自定义名字
+ *  @param  void* handle                [IN]        相机句柄
+ *          IN const char* chValue      [IN]        设备名字
+ *  @return 成功,返回MV_OK,并且设置设备自定义名字，失败,返回错误码
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetDeviceUserID(IN void* handle, IN const char* chValue);
  *  @brief  Set device user defined name
@@ -1551,12 +1554,12 @@ MV_CAMCTRL_API int __stdcall MV_CC_SetDeviceUserID(IN void* handle, IN const cha
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetBurstFrameCount(IN void* handle, IN OUT MVCC_INTVALUE* pstValue);
- *  @brief  ��ȡһ�δ�����֡��
- *  @param  void* handle                [IN]        ������
- *  @param  MVCC_INTVALUE* pstValue     [IN][OUT]   ���ظ��������й����һ�δ�����֡���ṹ��ָ��
- *  @return �ɹ�,����MV_OK,ʧ��,���ش�����
+ *  @brief  获取一次触发的帧数
+ *  @param  void* handle                [IN]        相机句柄
+ *  @param  MVCC_INTVALUE* pstValue     [IN][OUT]   返回给调用者有关相机一次触发的帧数结构体指针
+ *  @return 成功,返回MV_OK,失败,返回错误码
  *  
- *          �ɲ��սӿ�MV_CC_GetWidth
+ *          可参照接口MV_CC_GetWidth
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetBurstFrameCount(IN void* handle, IN OUT MVCC_INTVALUE* pstValue);
  *  @brief  Get frame number trigger by once
@@ -1570,10 +1573,10 @@ MV_CAMCTRL_API int __stdcall MV_CC_GetBurstFrameCount(IN void* handle, IN OUT MV
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetBurstFrameCount(IN void* handle, IN const unsigned int nValue);
- *  @brief  ����һ�δ�����֡��
- *  @param  void* handle                [IN]        ������
- *          const unsigned int nValue   [IN]        ��Ҫ���õ�һ�δ�����֡��
- *  @return �ɹ�,����MV_OK,�������һ�δ�����֡�������Ϊ��Ӧֵ��ʧ��,���ش�����
+ *  @brief  设置一次触发的帧数
+ *  @param  void* handle                [IN]        相机句柄
+ *          const unsigned int nValue   [IN]        想要设置的一次触发的帧数
+ *  @return 成功,返回MV_OK,并且相机一次触发的帧数会更改为相应值，失败,返回错误码
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetBurstFrameCount(IN void* handle, IN const unsigned int nValue);
  *  @brief  Set frame number trigger by once
@@ -1585,12 +1588,12 @@ MV_CAMCTRL_API int __stdcall MV_CC_SetBurstFrameCount(IN void* handle, IN const 
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetAcquisitionLineRate(IN void* handle, IN OUT MVCC_INTVALUE* pstValue);
- *  @brief  ��ȡ��Ƶ
- *  @param  void* handle                [IN]        ������
- *  @param  MVCC_INTVALUE* pstValue     [IN][OUT]   ���ظ��������й������Ƶ�ṹ��ָ��
- *  @return �ɹ�,����MV_OK,ʧ��,���ش�����
+ *  @brief  获取行频
+ *  @param  void* handle                [IN]        相机句柄
+ *  @param  MVCC_INTVALUE* pstValue     [IN][OUT]   返回给调用者有关相机行频结构体指针
+ *  @return 成功,返回MV_OK,失败,返回错误码
  *  
- *          �ɲ��սӿ�MV_CC_GetWidth
+ *          可参照接口MV_CC_GetWidth
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetAcquisitionLineRate(IN void* handle, IN OUT MVCC_INTVALUE* pstValue);
  *  @brief  Get line rate
@@ -1604,10 +1607,10 @@ MV_CAMCTRL_API int __stdcall MV_CC_GetAcquisitionLineRate(IN void* handle, IN OU
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetAcquisitionLineRate(IN void* handle, IN const unsigned int nValue);
- *  @brief  ������Ƶ
- *  @param  void* handle                [IN]        ������
- *          const unsigned int nValue   [IN]        ��Ҫ���õ���Ƶ
- *  @return �ɹ�,����MV_OK,���������Ƶ�����Ϊ��Ӧֵ��ʧ��,���ش�����
+ *  @brief  设置行频
+ *  @param  void* handle                [IN]        相机句柄
+ *          const unsigned int nValue   [IN]        想要设置的行频
+ *  @return 成功,返回MV_OK,并且相机行频会更改为相应值，失败,返回错误码
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetAcquisitionLineRate(IN void* handle, IN const unsigned int nValue);
  *  @brief  Set line rate
@@ -1619,12 +1622,12 @@ MV_CAMCTRL_API int __stdcall MV_CC_SetAcquisitionLineRate(IN void* handle, IN co
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetHeartBeatTimeout(IN void* handle, IN OUT MVCC_INTVALUE* pstValue);
- *  @brief  ��ȡ������Ϣ
- *  @param  void* handle                [IN]        ������
- *  @param  MVCC_INTVALUE* pstValue     [IN][OUT]   ���ظ��������й����������Ϣ�ṹ��ָ��
- *  @return �ɹ�,����MV_OK,ʧ��,���ش�����
+ *  @brief  获取心跳信息
+ *  @param  void* handle                [IN]        相机句柄
+ *  @param  MVCC_INTVALUE* pstValue     [IN][OUT]   返回给调用者有关相机心跳信息结构体指针
+ *  @return 成功,返回MV_OK,失败,返回错误码
  *  
- *          �ɲ��սӿ�MV_CC_GetWidth
+ *          可参照接口MV_CC_GetWidth
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_GetHeartBeatTimeout(IN void* handle, IN OUT MVCC_INTVALUE* pstValue);
  *  @brief  Get heartbeat information
@@ -1638,10 +1641,10 @@ MV_CAMCTRL_API int __stdcall MV_CC_GetHeartBeatTimeout(IN void* handle, IN OUT M
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetHeartBeatTimeout(IN void* handle, IN const unsigned int nValue);
- *  @brief  ����������Ϣ
- *  @param  void* handle                [IN]        ������
- *          const unsigned int nValue   [IN]        ��Ҫ���õ�������Ϣ
- *  @return �ɹ�,����MV_OK,�������������Ϣ�����Ϊ��Ӧֵ��ʧ��,���ش�����
+ *  @brief  设置心跳信息
+ *  @param  void* handle                [IN]        相机句柄
+ *          const unsigned int nValue   [IN]        想要设置的心跳信息
+ *  @return 成功,返回MV_OK,并且相机心跳信息会更改为相应值，失败,返回错误码
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_CC_SetHeartBeatTimeout(IN void* handle, IN const unsigned int nValue);
  *  @brief  Set heartbeat information
@@ -1653,12 +1656,12 @@ MV_CAMCTRL_API int __stdcall MV_CC_SetHeartBeatTimeout(IN void* handle, IN const
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_GIGE_GetGevSCPSPacketSize(IN void* handle, IN OUT MVCC_INTVALUE* pstValue);
- *  @brief  ��ȡ�������С
- *  @param  void* handle                [IN]        ������
- *  @param  MVCC_INTVALUE* pstValue     [IN][OUT]   ���ظ��������й�����������С�ṹ��ָ��
- *  @return �ɹ�,����MV_OK,ʧ��,���ش�����
+ *  @brief  获取网络包大小
+ *  @param  void* handle                [IN]        相机句柄
+ *  @param  MVCC_INTVALUE* pstValue     [IN][OUT]   返回给调用者有关相机网络包大小结构体指针
+ *  @return 成功,返回MV_OK,失败,返回错误码
  *  
- *          �ɲ��սӿ�MV_CC_GetWidth
+ *          可参照接口MV_CC_GetWidth
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_GIGE_GetGevSCPSPacketSize(IN void* handle, IN OUT MVCC_INTVALUE* pstValue);
  *  @brief  Get network packet size
@@ -1672,10 +1675,10 @@ MV_CAMCTRL_API int __stdcall MV_GIGE_GetGevSCPSPacketSize(IN void* handle, IN OU
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_GIGE_SetGevSCPSPacketSize(IN void* handle, IN const unsigned int nValue);
- *  @brief  �����������С
- *  @param  void* handle                [IN]        ������
- *          const unsigned int nValue   [IN]        ��Ҫ���õ��������С
- *  @return �ɹ�,����MV_OK,��������������С�����Ϊ��Ӧֵ��ʧ��,���ش�����
+ *  @brief  设置网络包大小
+ *  @param  void* handle                [IN]        相机句柄
+ *          const unsigned int nValue   [IN]        想要设置的网络包大小
+ *  @return 成功,返回MV_OK,并且相机网络包大小会更改为相应值，失败,返回错误码
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_GIGE_SetGevSCPSPacketSize(IN void* handle, IN const unsigned int nValue);
  *  @brief  Set network packet size
@@ -1687,12 +1690,12 @@ MV_CAMCTRL_API int __stdcall MV_GIGE_SetGevSCPSPacketSize(IN void* handle, IN co
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_GIGE_GetGevSCPD(IN void* handle, IN OUT MVCC_INTVALUE* pstValue);
- *  @brief  ��ȡ��������ͼ��
- *  @param  void* handle                [IN]        ������
- *  @param  MVCC_INTVALUE* pstValue     [IN][OUT]   ���ظ��������й������������ͼ���ṹ��ָ��
- *  @return �ɹ�,����MV_OK,ʧ��,���ش�����
+ *  @brief  获取网络包发送间隔
+ *  @param  void* handle                [IN]        相机句柄
+ *  @param  MVCC_INTVALUE* pstValue     [IN][OUT]   返回给调用者有关相机网络包发送间隔结构体指针
+ *  @return 成功,返回MV_OK,失败,返回错误码
  *  
- *          �ɲ��սӿ�MV_CC_GetWidth
+ *          可参照接口MV_CC_GetWidth
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_GIGE_GetGevSCPD(IN void* handle, IN OUT MVCC_INTVALUE* pstValue);
  *  @brief  Get network packet sending delay
@@ -1706,10 +1709,10 @@ MV_CAMCTRL_API int __stdcall MV_GIGE_GetGevSCPD(IN void* handle, IN OUT MVCC_INT
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_GIGE_SetGevSCPD(IN void* handle, IN const unsigned int nValue);
- *  @brief  ������������ͼ��
- *  @param  void* handle                [IN]        ������
- *          const unsigned int nValue   [IN]        ��Ҫ���õ���������ͼ��
- *  @return �ɹ�,����MV_OK,���������������ͼ�������Ϊ��Ӧֵ��ʧ��,���ش�����
+ *  @brief  设置网络包发送间隔
+ *  @param  void* handle                [IN]        相机句柄
+ *          const unsigned int nValue   [IN]        想要设置的网络包发送间隔
+ *  @return 成功,返回MV_OK,并且相机网络包发送间隔会更改为相应值，失败,返回错误码
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_GIGE_SetGevSCPD(IN void* handle, IN const unsigned int nValue);
  *  @brief  Set network packet sending delay
@@ -1721,10 +1724,10 @@ MV_CAMCTRL_API int __stdcall MV_GIGE_SetGevSCPD(IN void* handle, IN const unsign
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_GIGE_GetGevSCDA(IN void* handle, unsigned int* pnIP);
- *  @brief  ��ȡ���ն�IP��ַ��0xa9fe0102 ��ʾ 169.254.1.2
- *  @param  void* handle                [IN]        ������
- *  @param  unsigned int* pnIP          [IN][OUT]   ���ظ������߽��ն�IP��ַ
- *  @return �ɹ�,����MV_OK,ʧ��,���ش�����
+ *  @brief  获取接收端IP地址，0xa9fe0102 表示 169.254.1.2
+ *  @param  void* handle                [IN]        相机句柄
+ *  @param  unsigned int* pnIP          [IN][OUT]   返回给调用者接收端IP地址
+ *  @return 成功,返回MV_OK,失败,返回错误码
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_GIGE_GetGevSCDA(IN void* handle, unsigned int* pnIP);
  *  @brief  Get receiver IP address, 0xa9fe0102 indicates 169.254.1.2
@@ -1736,10 +1739,10 @@ MV_CAMCTRL_API int __stdcall MV_GIGE_GetGevSCDA(IN void* handle, unsigned int* p
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_GIGE_SetGevSCDA(IN void* handle, unsigned int nIP);
- *  @brief  ���ý��ն�IP��ַ
- *  @param  void* handle                [IN]        ������
- *          unsigned int nIP            [IN]        ��Ҫ���õĽ��ն�IP��ַ
- *  @return �ɹ�,����MV_OK,����������ն�IP��ַ�����Ϊ��Ӧֵ��ʧ��,���ش�����
+ *  @brief  设置接收端IP地址
+ *  @param  void* handle                [IN]        相机句柄
+ *          unsigned int nIP            [IN]        想要设置的接收端IP地址
+ *  @return 成功,返回MV_OK,并且相机接收端IP地址会更改为相应值，失败,返回错误码
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_GIGE_SetGevSCDA(IN void* handle, unsigned int nIP);
  *  @brief  Set receiver IP address
@@ -1751,10 +1754,10 @@ MV_CAMCTRL_API int __stdcall MV_GIGE_SetGevSCDA(IN void* handle, unsigned int nI
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_GIGE_GetGevSCSP(IN void* handle, unsigned int* pnPort);
- *  @brief  ��ȡ���Ͷ˵Ķ˿ں�
- *  @param  void* handle                [IN]        ������
- *  @param  unsigned int* pnPort        [IN][OUT]   ���ظ������߷��Ͷ˵Ķ˿ں�
- *  @return �ɹ�,����MV_OK,ʧ��,���ش�����
+ *  @brief  获取发送端的端口号
+ *  @param  void* handle                [IN]        相机句柄
+ *  @param  unsigned int* pnPort        [IN][OUT]   返回给调用者发送端的端口号
+ *  @return 成功,返回MV_OK,失败,返回错误码
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_GIGE_GetGevSCSP(IN void* handle, unsigned int* pnPort);
  *  @brief  Get transmitter port number
@@ -1766,10 +1769,10 @@ MV_CAMCTRL_API int __stdcall MV_GIGE_GetGevSCSP(IN void* handle, unsigned int* p
 
 /************************************************************************
  *  @fn     MV_CAMCTRL_API int __stdcall MV_GIGE_SetGevSCSP(IN void* handle, unsigned int nPort);
- *  @brief  ���÷��Ͷ˵Ķ˿ں�
- *  @param  void* handle                [IN]        ������
- *          unsigned int nPort          [IN]        ��Ҫ���õķ��Ͷ˵Ķ˿ں�
- *  @return �ɹ�,����MV_OK,����������Ͷ˵Ķ˿ںŻ����Ϊ��Ӧֵ��ʧ��,���ش�����
+ *  @brief  设置发送端的端口号
+ *  @param  void* handle                [IN]        相机句柄
+ *          unsigned int nPort          [IN]        想要设置的发送端的端口号
+ *  @return 成功,返回MV_OK,并且相机发送端的端口号会更改为相应值，失败,返回错误码
  
  *  @fn     MV_CAMCTRL_API int __stdcall MV_GIGE_SetGevSCSP(IN void* handle, unsigned int nPort);
  *  @brief  Set transmitter port number
@@ -1781,11 +1784,11 @@ MV_CAMCTRL_API int __stdcall MV_GIGE_SetGevSCSP(IN void* handle, unsigned int nP
 
 /********************************************************************//**
  *  @~chinese
- *  @brief  �����豸������
- *  @param  handle                      [IN]            �豸���
- *  @param  nBaudrate                   [IN]            ���õĲ�����ֵ����ֵ�ο�CameraParams.h�к궨�壬��#define MV_CAML_BAUDRATE_9600  0x00000001
- *  @return �ɹ�,����MV_OK,ʧ��,���ش�����
- *  @remarks ���ýӿ������ã�������� MV_CAML_SetDeviceBaudrate�ӿڣ�
+ *  @brief  设置设备波特率
+ *  @param  handle                      [IN]            设备句柄
+ *  @param  nBaudrate                   [IN]            设置的波特率值，数值参考CameraParams.h中宏定义，如#define MV_CAML_BAUDRATE_9600  0x00000001
+ *  @return 成功,返回MV_OK,失败,返回错误码
+ *  @remarks （该接口已弃用，建议改用 MV_CAML_SetDeviceBaudrate接口）
  
  *  @~english
  *  @brief  Set device baudrate using one of the CL_BAUDRATE_XXXX value
@@ -1798,11 +1801,11 @@ MV_CAMCTRL_API int __stdcall MV_CAML_SetDeviceBauderate(IN void* handle, unsigne
 
 /********************************************************************//**
  *  @~chinese
- *  @brief  ��ȡ�豸������
- *  @param  handle                      [IN]            �豸���
- *  @param  pnCurrentBaudrate           [OUT]           ��������Ϣָ�룬��ֵ�ο�CameraParams.h�к궨�壬��#define MV_CAML_BAUDRATE_9600  0x00000001
- *  @return �ɹ�,����MV_OK,ʧ��,���ش�����
- *  @remarks ���ýӿ������ã�������� MV_CAML_GetDeviceBaudrate�ӿڣ�
+ *  @brief  获取设备波特率
+ *  @param  handle                      [IN]            设备句柄
+ *  @param  pnCurrentBaudrate           [OUT]           波特率信息指针，数值参考CameraParams.h中宏定义，如#define MV_CAML_BAUDRATE_9600  0x00000001
+ *  @return 成功,返回MV_OK,失败,返回错误码
+ *  @remarks （该接口已弃用，建议改用 MV_CAML_GetDeviceBaudrate接口）
  
  *  @~english
  *  @brief  Returns the current device baudrate, using one of the CL_BAUDRATE_XXXX value
@@ -1815,11 +1818,11 @@ MV_CAMCTRL_API int __stdcall MV_CAML_GetDeviceBauderate(IN void* handle,unsigned
 
 /********************************************************************//**
  *  @~chinese
- *  @brief  ��ȡ�豸������������֧�ֵĲ�����
- *  @param  handle                      [IN]            �豸���
- *  @param  pnBaudrateAblity            [OUT]           ֧�ֵĲ�������Ϣ��ָ�롣��֧�ֲ����ʵĻ���������������ֵ�ο�CameraParams.h�к궨�壬��MV_CAML_BAUDRATE_9600  0x00000001
- *  @return �ɹ�,����MV_OK,ʧ��,���ش�����
- *  @remarks ���ýӿ������ã�������� MV_CAML_GetSupportBaudrates�ӿڣ�
+ *  @brief  获取设备与主机间连接支持的波特率
+ *  @param  handle                      [IN]            设备句柄
+ *  @param  pnBaudrateAblity            [OUT]           支持的波特率信息的指针。所支持波特率的或运算结果，单个数值参考CameraParams.h中宏定义，如MV_CAML_BAUDRATE_9600  0x00000001
+ *  @return 成功,返回MV_OK,失败,返回错误码
+ *  @remarks （该接口已弃用，建议改用 MV_CAML_GetSupportBaudrates接口）
  
  *  @~english
  *  @brief  Returns supported baudrates of the combined device and host interface
@@ -1830,17 +1833,32 @@ MV_CAMCTRL_API int __stdcall MV_CAML_GetDeviceBauderate(IN void* handle,unsigned
 ************************************************************************/
 MV_CAMCTRL_API int __stdcall MV_CAML_GetSupportBauderates(IN void* handle,unsigned int* pnBaudrateAblity);
 
+/********************************************************************//**
+*  @~chinese
+*  @brief  注册流异常消息回调，在打开设备之后调用（只支持U3V相机，不支持GenTL设备）
+*  @param  handle                      [IN]            设备句柄
+*  @param  cbException                 [IN]            异常回调函数指针
+*  @param  pUser                       [IN]            用户自定义变量
+*  @return 成功,返回MV_OK,失败,返回错误码
 
+*  @~english
+*  @brief  Register exception stream callBack, call after open device (only support U3V Camera, don't support GenTL Device)
+*  @param  handle                      [IN]            Device handle
+*  @param  cbException                 [IN]            Exception callback function pointer
+*  @param  pUser                       [IN]            User defined variable
+*  @return Success, return MV_OK. Failure, return error code
+************************************************************************/
+MV_CAMCTRL_API int __stdcall MV_USB_RegisterStreamExceptionCallBack(IN void* handle, IN void(__stdcall* cbException)(MV_CC_STREAM_EXCEPTION_TYPE enExceptionType, void* pUser), IN void* pUser);
 
 /********************************************************************//**
  *  @~chinese
- *  @brief  ����ͼƬ��֧��Bmp��Jpeg.
- *  @param  handle                      [IN]            �豸���
- *  @param  pstSaveParam                [IN][OUT]       ����ͼƬ�����ṹ��
- *  @return �ɹ�������MV_OK�����󣬷��ش����� 
- *  @remarks ͨ�����ӿڿ��Խ����豸�ɼ�����ԭʼͼ������ת����JPEG����BMP�ȸ�ʽ�������ָ���ڴ��У�Ȼ���û����Խ�ת��֮�������ֱ�ӱ����ͼƬ�ļ���
-             �ýӿڵ����޽ӿ�˳��Ҫ����ͼ��Դ���ݾͿ��Խ���ת���������ȵ���MV_CC_GetOneFrameTimeout����MV_CC_RegisterImageCallBackEx���ûص���������ȡһ֡ͼ�����ݣ�Ȼ����ͨ���ýӿ�ת����ʽ��
-             MV_CC_SaveImageEx2��MV_CC_SaveImageEx���Ӳ���handle��Ϊ�˱�֤�������ӿڵ�ͳһ��
+ *  @brief  保存图片，支持Bmp和Jpeg.
+ *  @param  handle                      [IN]            设备句柄
+ *  @param  pstSaveParam                [IN][OUT]       保存图片参数结构体
+ *  @return 成功，返回MV_OK；错误，返回错误码 
+ *  @remarks 通过将接口可以将从设备采集到的原始图像数据转换成JPEG或者BMP等格式并存放在指定内存中，然后用户可以将转换之后的数据直接保存成图片文件。
+             该接口调用无接口顺序要求，有图像源数据就可以进行转换，可以先调用MV_CC_GetOneFrameTimeout或者MV_CC_RegisterImageCallBackEx设置回调函数，获取一帧图像数据，然后再通过该接口转换格式。
+             MV_CC_SaveImageEx2比MV_CC_SaveImageEx增加参数handle，为了保证与其他接口的统一。
  
  *  @~english
  *  @brief  Save image, support Bmp and Jpeg.
@@ -1856,11 +1874,11 @@ MV_CAMCTRL_API int __stdcall MV_CC_SaveImageEx2(IN void* handle, MV_SAVE_IMAGE_P
 
 /********************************************************************//**
  *  @~chinese
- *  @brief  ����ͼ���ļ�
- *  @param  handle                      [IN]            �豸���
- *  @param  pstSaveFileParam            [IN][OUT]       ����ͼƬ�ļ������ṹ��
- *  @return �ɹ�������MV_OK�����󣬷��ش����� 
- *  @remarks �ýӿ�֧��BMP/JPEG/PNG/TIFF��
+ *  @brief  保存图像到文件
+ *  @param  handle                      [IN]            设备句柄
+ *  @param  pstSaveFileParam            [IN][OUT]       保存图片文件参数结构体
+ *  @return 成功，返回MV_OK；错误，返回错误码 
+ *  @remarks 该接口支持BMP/JPEG/PNG/TIFF。
  
  *  @~english
  *  @brief  Save the image file.
@@ -1874,13 +1892,13 @@ MV_CAMCTRL_API int __stdcall MV_CC_SaveImageToFile(IN void* handle, MV_SAVE_IMG_
 
 /********************************************************************//**
  *  @~chinese
- *  @brief  ���ظ�ʽת��
- *  @param  handle                      [IN]            �豸���
- *  @param  pstCvtParam                 [IN][OUT]       ���ظ�ʽת�������ṹ��
- *  @return �ɹ�������MV_OK�����󣬷��ش����� 
- *  @remarks ͨ�����ӿڿ��Խ����豸�ɼ�����ԭʼͼ������ת�����û���������ظ�ʽ�������ָ���ڴ��С�
-             �ýӿڵ����޽ӿ�˳��Ҫ����ͼ��Դ���ݾͿ��Խ���ת���������ȵ���MV_CC_GetOneFrameTimeout����MV_CC_RegisterImageCallBackEx���ûص�������
-             ��ȡһ֡ͼ�����ݣ�Ȼ����ͨ���ýӿ�ת����ʽ������豸��ǰ�ɼ�ͼ����JPEGѹ���ĸ�ʽ����֧�ֵ��øýӿڽ���ת����
+ *  @brief  像素格式转换
+ *  @param  handle                      [IN]            设备句柄
+ *  @param  pstCvtParam                 [IN][OUT]       像素格式转换参数结构体
+ *  @return 成功，返回MV_OK；错误，返回错误码 
+ *  @remarks 通过将接口可以将从设备采集到的原始图像数据转换成用户所需的像素格式并存放在指定内存中。
+             该接口调用无接口顺序要求，有图像源数据就可以进行转换，可以先调用MV_CC_GetOneFrameTimeout或者MV_CC_RegisterImageCallBackEx设置回调函数，
+             获取一帧图像数据，然后再通过该接口转换格式。如果设备当前采集图像是JPEG压缩的格式，则不支持调用该接口进行转换。
  
  *  @~english
  *  @brief  Pixel format conversion
@@ -1894,7 +1912,233 @@ MV_CAMCTRL_API int __stdcall MV_CC_SaveImageToFile(IN void* handle, MV_SAVE_IMG_
  ************************************************************************/
 MV_CAMCTRL_API int __stdcall MV_CC_ConvertPixelType(IN void* handle, IN OUT MV_CC_PIXEL_CONVERT_PARAM* pstCvtParam);
 
+/********************************************************************//**
+*  @~chinese
+*  @brief  设置SDK日志路径
+*  @param  strSDKLogPath      [IN]   SDK日志路径
+*  @return 成功，返回MV_OK；错误，返回错误码
+*  @remarks 设置路径之后，可以指定路径存放日志, V2.4.1版本新增日志服务，开启服务之后该接口无效，默认日志服务为开启状态。
 
+*  @~english
+*  @brief  Set SDK log path
+*  @param  strSDKLogPath             [IN]           SDK log path
+*  @return Access, return true. Not access, return false
+*  @remarks For version V2.4.1, added log service, this API is invalid when the service is enabled.And The logging service is enabled by default
+            This API is used to set the log file storing path.
+************************************************************************/
+MV_CAMCTRL_API int __stdcall MV_CC_SetSDKLogPath(IN const char * strSDKLogPath);
+
+/********************************************************************//**
+ *  @~chinese
+ *  @brief  显示一帧图像
+ *  @param  handle                      [IN]            设备句柄
+ *  @param  pstDisplayInfo              [IN]            图像信息
+ *  @return 成功，返回MV_OK；错误，返回错误码 
+ *  @remarks 与设备类型无关，渲染模式为D3D时，支持的最大分辨率为16384 * 163840
+
+ *  @~english
+ *  @brief  Display one frame image
+ *  @param  handle                      [IN]            Device handle
+ *  @param  pstDisplayInfo              [IN]            Frame Info
+ *  @return Success, return MV_OK. Failure, return error code
+ *  @remarks Not related to device type，When the render mode is D3D, the maximum resolution supported is 16384 * 163840
+ ***********************************************************************/
+MV_CAMCTRL_API int __stdcall MV_CC_DisplayOneFrame(IN void* handle, IN MV_DISPLAY_FRAME_INFO* pstDisplayInfo);
+
+/********************************************************************//**
+ *  @~chinese
+ *  @brief  获取支持的传输层
+ *  @return 支持的传输层编号 
+ *  @remarks 返回是设备的传输层，比如（ MV_GIGE_DEVICE | MV_USB_DEVICE |MV_GENTL_XOF_DEVICE 等），不包含采集卡的类型
+
+ *  @~english
+ *  @brief  Get supported Transport Layer
+ *  @return Supported Transport Layer number
+ *  @remarks The return is the transport layer of the device, such as (MV_GIGE-DEVICE | MV_USBDEVICE | MV_GENTL-XOF-DEVICE, etc.), excluding the type of Frame grabber
+ ************************************************************************/
+MV_CAMCTRL_API int __stdcall MV_CC_EnumerateTls();
+
+/********************************************************************//**
+ *  @~chinese
+ *  @brief  创建设备句柄，不生成日志
+ *  @param  handle                      [IN][OUT]       设备句柄
+ *  @param  pstDevInfo                  [IN]            设备信息结构体
+ *  @return 成功，返回MV_OK；错误，返回错误码 
+ *  @remarks 根据输入的设备信息，创建库内部必须的资源和初始化内部模块
+             通过该接口创建句柄，调用SDK接口，不会默认生成SDK日志文件，如果需要生成日志文件可以通过MV_CC_CreateHandle创建句柄，日志文件自动生成
+ 
+ *  @~english
+ *  @brief  Create Device Handle without log
+ *  @param  handle                      [IN][OUT]       Device handle
+ *  @param  pstDevInfo                  [IN]            Device Information Structure
+ *  @return Success, return MV_OK. Failure, return error code
+ *  @remarks Create required resources within library and initialize internal module according to input device information.
+             Create handle and call SDK interface through this interface, and SDK log file will not be created. To create logs,
+             create handle through MV_CC_CreateHandle, and log files will be automatically generated.
+ ************************************************************************/
+MV_CAMCTRL_API int __stdcall MV_CC_CreateHandleWithoutLog(IN OUT void ** handle, IN const MV_CC_DEVICE_INFO* pstDevInfo);
+
+/********************************************************************//**
+ *  @~chinese
+ *  @brief  注册图像数据回调，RGB
+ *  @param  handle                      [IN]            设备句柄
+ *  @param  cbOutput                    [IN]            回调函数指针
+ *  @param  pUser                       [IN]            用户自定义变量
+ *  @return 成功，返回MV_OK；错误，返回错误码
+ *  @remarks 通过该接口可以设置图像数据回调函数，在MV_CC_CreateHandle之后即可调用。图像数据采集有两种方式，两种方式不能复用：
+             方式一：调用MV_CC_RegisterImageCallBackForRGB设置RGB24格式图像数据回调函数，然后调用MV_CC_StartGrabbing开始采集，采集的图像数据在设置的回调函数中返回。
+             方式二：调用MV_CC_StartGrabbing开始采集，然后在应用层循环调用MV_CC_GetImageForRGB获取RGB24格式的帧数据,
+                      获取帧数据时上层应用程序需要根据帧率控制好调用该接口的频率。
+             该接口不支持MV_CAMERALINK_DEVICE 类型的设备。  
+ 
+ *  @~english
+ *  @brief  register image data callback, RGB
+ *  @param  handle                      [IN]            Device handle
+ *  @param  cbOutput                    [IN]            Callback function pointer
+ *  @param  pUser                       [IN]            User defined variable
+ *  @return Success, return MV_OK. Failure, return error code
+ *  @remarks Before calling this API to set image data callback function, you should call this API MV_CC_CreateHandle.There are two image acquisition modes, the two modes cannot be reused:
+             Mode 1: Call MV_CC_RegisterImageCallBackForRGB to set RGB24 format image data callback function, and then call MV_CC_StartGrabbing to start acquisition, the collected image data will be returned in the configured callback function.
+             Mode 2: Call MV_CC_StartGrabbing to start acquisition, and the call MV_CC_GetImageForRGB repeatedly in application layer to get frame data with RGB24 format.
+                     When getting frame data, the upper application program should control the frequency of calling this API according to frame rate.
+             This interface does not support devices of type MV_CAMERALINK_DEVICE
+ ***********************************************************************/
+MV_CAMCTRL_API int __stdcall MV_CC_RegisterImageCallBackForRGB(IN void* handle, 
+                                                         IN void(__stdcall* cbOutput)(unsigned char * pData, MV_FRAME_OUT_INFO_EX* pFrameInfo, void* pUser), IN void* pUser);
+
+/********************************************************************//**
+ *  @~chinese
+ *  @brief  注册图像数据回调，BGR
+ *  @param  handle                      [IN]            设备句柄
+ *  @param  cbOutput                    [IN]            回调函数指针
+ *  @param  pUser                       [IN]            用户自定义变量
+ *  @return 成功，返回MV_OK；错误，返回错误码
+ *  @remarks 通过该接口可以设置图像数据回调函数，在MV_CC_CreateHandle之后即可调用。图像数据采集有两种方式，两种方式不能复用:
+             方式一：调用MV_CC_RegisterImageCallBackForBGR设置BGR24图像数据回调函数，然后调用MV_CC_StartGrabbing开始采集，采集的图像数据在设置的回调函数中返回。
+             方式二：调用MV_CC_StartGrabbing开始采集，然后在应用层循环调用MV_CC_GetImageForBGR获取BGR24格式的帧数据,
+                      获取帧数据时上层应用程序需要根据帧率控制好调用该接口的频率。
+             该接口不支持MV_CAMERALINK_DEVICE 类型的设备。 
+ 
+ *  @~english
+ *  @brief  register image data callback, BGR
+ *  @param  handle                      [IN]            Device handle
+ *  @param  cbOutput                    [IN]            Callback function pointer
+ *  @param  pUser                       [IN]            User defined variable
+ *  @return Success, return MV_OK. Failure, return error code
+ *  @remarks Before calling this API to set image data callback function, you should call this API MV_CC_CreateHandle.There are two image acquisition modes, the two modes cannot be reused:
+             Mode 1: Call MV_CC_RegisterImageCallBackForBGR to set RGB24 format image data callback function, and then call MV_CC_StartGrabbing to start acquisition, the collected image data will be returned in the configured callback function.
+             Mode 2: Call MV_CC_StartGrabbing to start acquisition, and the call MV_CC_GetImageForBGR repeatedly in application layer to get frame data with BGR24 format.
+                     When getting frame data,the upper application program should control the frequency of calling this API according to frame rate.
+            This interface does not support devices of type MV_CAMERALINK_DEVICE
+ ***********************************************************************/
+MV_CAMCTRL_API int __stdcall MV_CC_RegisterImageCallBackForBGR(IN void* handle, 
+                                                         IN void(__stdcall* cbOutput)(unsigned char * pData, MV_FRAME_OUT_INFO_EX* pFrameInfo, void* pUser), IN void* pUser);
+
+/********************************************************************//**
+ *  @~chinese
+ *  @brief  获取一帧RGB数据，此函数为查询式获取，每次调用查询内部
+            缓存有无数据，有数据则获取数据，无数据返回错误码
+ *  @param  handle                      [IN]            设备句柄
+ *  @param  pData                       [IN][OUT]       图像数据接收指针
+ *  @param  nDataSize                   [IN]            接收缓存大小
+ *  @param  pstFrameInfo                [IN][OUT]       图像信息结构体
+ *  @param  nMsec                       [IN]            等待超时时间
+ *  @return 成功，返回MV_OK；错误，返回错误码
+ *  @remarks 每次调用该接口，将查询内部缓存是否有数据，如果有数据则转换成RGB24格式返回，如果没有数据则返回错误码。
+             因为图像转换成RGB24格式有耗时，所以当数据帧率过高时该接口可能会导致丢帧。调用该接口获取图像数据帧之前需要先调用MV_CC_StartGrabbing启动图像采集。
+             该接口为主动式获取帧数据，上层应用程序需要根据帧率，控制好调用该接口的频率。
+             该接口不支持MV_CAMERALINK_DEVICE设备。
+ 
+ *  @~english
+ *  @brief  Get one frame of RGB data, this function is using query to get data
+            query whether the internal cache has data, get data if there has, return error code if no data
+ *  @param  handle                      [IN]            Device handle
+ *  @param  pData                       [IN][OUT]       Image data receiving buffer
+ *  @param  nDataSize                   [IN]            Buffer size
+ *  @param  pstFrameInfo                [IN][OUT]       Image information structure
+ *  @param  nMsec                       [IN]            Waiting timeout
+ *  @return Success, return MV_OK. Failure, return error code
+ *  @remarks Each time the API is called, the internal cache is checked for data. If there is data, it will be transformed as RGB24 format for return, if there is no data, return error code. 
+             As time-consuming exists when transform the image to RGB24 format,this API may cause frame loss when the data frame rate is too high.
+             Before calling this API to get image data frame, call MV_CC_StartGrabbing to start image acquisition.
+             This API can get frame data actively, the upper layer program should control the frequency of calling this API according to the frame rate.
+             This API is not supported by MV_CAMERALINK_DEVICE device.
+ ***********************************************************************/
+MV_CAMCTRL_API int __stdcall MV_CC_GetImageForRGB(IN void* handle, IN OUT unsigned char * pData , IN unsigned int nDataSize, IN OUT MV_FRAME_OUT_INFO_EX* pstFrameInfo, IN int nMsec);
+
+/********************************************************************//**
+ *  @~chinese
+ *  @brief  获取一帧BGR数据，此函数为查询式获取，每次调用查询内部
+            缓存有无数据，有数据则获取数据，无数据返回错误码
+ *  @param  handle                      [IN]            设备句柄
+ *  @param  pData                       [IN][OUT]       图像数据接收指针
+ *  @param  nDataSize                   [IN]            接收缓存大小
+ *  @param  pstFrameInfo                [IN][OUT]       图像信息结构体
+ *  @param  nMsec                       [IN]            等待超时时间
+ *  @return 成功，返回MV_OK；错误，返回错误码
+ *  @remarks 每次调用该接口，将查询内部缓存是否有数据，如果有数据则转换成BGR24格式返回，如果没有数据则返回错误码。
+             因为图像转换成BGR24格式有耗时，所以当数据帧率过高时该接口可能会导致丢帧.调用该接口获取图像数据帧之前需要先调用MV_CC_StartGrabbing启动图像采集。
+             该接口为主动式获取帧数据，上层应用程序需要根据帧率，控制好调用该接口的频率。
+             该接口不支持CameraLink设备。
+ 
+ *  @~english
+ *  @brief  Get one frame of BGR data, this function is using query to get data
+            query whether the internal cache has data, get data if there has, return error code if no data
+ *  @param  handle                      [IN]            Device handle
+ *  @param  pData                       [IN][OUT]       Image data receiving buffer
+ *  @param  nDataSize                   [IN]            Buffer size
+ *  @param  pstFrameInfo                [IN][OUT]       Image information structure
+ *  @param  nMsec                       [IN]            Waiting timeout
+ *  @return Success, return MV_OK. Failure, return error code
+ *  @remarks Before calling this API to set image data callback function, you should call this API MV_CC_CreateHandle.
+             There are two image acquisition modes, the two modes cannot be reused: 
+             Mode 1: Call MV_CC_RegisterImageCallBackForBGR to set RGB24 format image data callback function, and then call MV_CC_StartGrabbing to start acquisition, the collected image data will be returned in the configured callback function.
+             Mode 2: Call MV_CC_StartGrabbing to start acquisition, and the call MV_CC_GetImageForBGR repeatedly in application layer to get frame data with BGR24 format.
+             When getting frame data, the upper application program should control the frequency of calling this API according to frame rate.
+             This API is not supported by CameraLink device.
+ ***********************************************************************/
+MV_CAMCTRL_API int __stdcall MV_CC_GetImageForBGR(IN void* handle, IN OUT unsigned char * pData , IN unsigned int nDataSize, IN OUT MV_FRAME_OUT_INFO_EX* pstFrameInfo, IN int nMsec);
+
+/********************************************************************//**
+ *  @~chinese
+ *  @brief  打开获取或设置相机参数的GUI界面
+ *  @param  handle                      [IN]            设备句柄
+ *  @return 成功，返回MV_OK，失败，返回错误码。
+ *  @remarks 通过MV_CC_OpenDevice连接设备后，可以通过该接口获取或设置设备参数。
+ *  @remarks 限制：在同一线程中多相机同时调用该接口，只能打开当前一个GUI界面，需要关闭当前相机GUI界面后，才可打开另一个相机的GUI界面（后续版本优化）
+			 该接口仅支持windows平台
+
+ *  @~english
+ *  @brief  Open the GUI interface for getting or setting camera parameters
+ *  @param  handle                      [IN]            Device handle
+ *  @return Success, return MV_OK, Failure, return error code.
+ *  @remarks After connecting to device through MV_CC_OpenDevice, use this interface to get or set device params.
+ *  @remarks Limit: calling this interface multiple times in the same thread can only open one GUI interface. 
+             You need to wait until the previous GUI interface is closed before opening the next GUI interface.(Subsequent version optimization)
+			 This interface only supports windows platform.
+ ************************************************************************/
+MV_CAMCTRL_API int __stdcall MV_CC_OpenParamsGUI(IN void* handle);
+
+/********************************************************************//**
+ *  @~chinese
+ *  @brief  保存3D点云数据，支持PLY、CSV和OBJ三种格式
+ *  @param  handle                      [IN]            设备句柄
+ *  @param  pstPointDataParam           [IN][OUT]       保存点云数据参数结构体
+ *  @return 成功，返回MV_OK；错误，返回错误码 
+ *  @remarks 3D数据格式保存成3D文件格式，支持PLY/CSV/OBJ，
+             目前支持PixelType_Gvsp_Coord3D_ABC32、PixelType_Gvsp_Coord3D_ABC32f、PixelType_Gvsp_Coord3D_AB32、PixelType_Gvsp_Coord3D_AB32f、PixelType_Gvsp_Coord3D_AC32、PixelType_Gvsp_Coord3D_AC32f,
+             暂不支持其他3D格式。
+ 
+ *  @~english
+ *  @brief  Save 3D point data, support PLY、CSV and OBJ
+ *  @param  handle                      [IN]            Device handle
+ *  @param  pstPointDataParam           [IN][OUT]       Save 3D point data parameters structure
+ *  @return Success, return MV_OK. Failure, return error code
+ *  @remarks Save the 3D data format to 3D file format，support PLY、CSV and OBJ,
+             only support PixelType_Gvsp_Coord3D_ABC32、PixelType_Gvsp_Coord3D_ABC32f、PixelType_Gvsp_Coord3D_AB32、PixelType_Gvsp_Coord3D_AB32f、PixelType_Gvsp_Coord3D_AC32、PixelType_Gvsp_Coord3D_AC32f
+             Other 3D format is not supported now.
+ ************************************************************************/
+MV_CAMCTRL_API int __stdcall MV_CC_SavePointCloudData(IN void* handle, IN OUT MV_SAVE_POINT_CLOUD_PARAM* pstPointDataParam);
 
 
 #ifdef __cplusplus

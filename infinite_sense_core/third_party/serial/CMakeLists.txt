@@ -17,5 +17,7 @@ target_include_directories(${PROJECT_NAME} PUBLIC ${SRC_DIR}/include)
 set_target_properties(${PROJECT_NAME}
     PROPERTIES
     VERSION ${PROJECT_VERSION}
-    LINK_FLAGS_RELEASE "-no-pie"
 )
+if (CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  set_property(TARGET ${PROJECT_NAME} APPEND PROPERTY LINK_FLAGS_RELEASE "-no-pie")
+endif ()

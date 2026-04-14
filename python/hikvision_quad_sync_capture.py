@@ -30,12 +30,11 @@ import os
 import sys
 import threading
 import time
-from collections import deque
 from ctypes import POINTER, byref, cast, string_at
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Deque, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 # -----------------------------------------------------------------------------
 # 路径：保证可导入 infinite_sense_core（需在 python/ 下运行或将 python 加入 PYTHONPATH）
@@ -140,47 +139,44 @@ def _zero_frame_out(st: Any) -> None:
     _zero_struct(st)
 
 
-class TriggerTimestampQueues:
-    """线程安全：按相机索引缓存同步板触发时间戳（与 CAM_1…CAM_4 对应）。"""
+class RealtimeTriggerQuery:
+    """全局最新触发时间戳查询（对标 C++ RealtimeTriggerQuery）。
 
-    def __init__(self, num_cams: int = 4, queue_warn_depth: int = 64, queue_warn_interval_s: float = 5.0):
+    所有相机 grab 线程共享同一个实例，读取最新的触发时间戳。
+    不使用 per-camera FIFO 队列，避免任一相机丢帧/多帧时时间戳永久错位。
+    """
+
+    def __init__(self, min_interval_us: int = 50_000, max_interval_us: int = 150_000):
         self._lock = threading.Lock()
-        self._queues: List[Deque[int]] = [deque() for _ in range(num_cams)]
-        self.max_depth_seen = [0] * num_cams
-        self._queue_warn_depth = int(queue_warn_depth)
-        self._queue_warn_interval_s = float(queue_warn_interval_s)
-        self._last_queue_warn_mono: List[float] = [0.0] * num_cams
+        self._current_trigger: int = 0
+        self._last_trigger: int = 0
+        self._min_interval_us = int(min_interval_us)
+        self._max_interval_us = int(max_interval_us)
+        self.trigger_count: int = 0
+        self.rejected_count: int = 0
 
     def on_trigger_event(self, event: TriggerEvent) -> None:
-        ts = int(event.timestamp_us)
-        now = time.monotonic()
+        has_cam = any(
+            CAM_NAME_TO_INDEX.get(name) is not None
+            for name in event.triggered_devices
+        )
+        if not has_cam:
+            return
+        trigger = int(event.timestamp_us)
         with self._lock:
-            for name in event.triggered_devices:
-                idx = CAM_NAME_TO_INDEX.get(name)
-                if idx is None:
-                    continue
-                self._queues[idx].append(ts)
-                n = len(self._queues[idx])
-                if n > self.max_depth_seen[idx]:
-                    self.max_depth_seen[idx] = n
-                if n > self._queue_warn_depth:
-                    last = self._last_queue_warn_mono[idx]
-                    if now - last >= self._queue_warn_interval_s:
-                        self._last_queue_warn_mono[idx] = now
-                        logging.warning(
-                            "相机 CAM_%s 触发队列深度=%s（触发快于该路出图/落盘）。"
-                            "可降触发频率、增大 --grab-timeout-ms、--image-node-num，"
-                            "或改用 --image-format raw 减轻编码与磁盘压力。",
-                            idx + 1,
-                            n,
-                        )
+            if self._last_trigger > 0:
+                interval = abs(trigger - self._last_trigger)
+                if interval < self._min_interval_us or interval > self._max_interval_us:
+                    self._last_trigger = trigger
+                    self.rejected_count += 1
+                    return
+            self._current_trigger = trigger
+            self._last_trigger = trigger
+            self.trigger_count += 1
 
-    def pop_for_cam(self, cam_index: int) -> Optional[int]:
+    def get_current_trigger(self) -> int:
         with self._lock:
-            q = self._queues[cam_index]
-            if q:
-                return q.popleft()
-        return None
+            return self._current_trigger
 
 
 @dataclass
@@ -188,8 +184,8 @@ class FrameMeta:
     cam_index: int
     camera_ip: str
     frame_index: int
-    board_timestamp_us: Optional[int]
-    aligned: bool
+    board_timestamp_us: int
+    exposure_compensation_us: int
     sdk_frame_num: int
     sdk_host_timestamp: int
     sdk_trigger_index: int
@@ -201,11 +197,88 @@ class FrameMeta:
     media_files: List[str] = field(default_factory=list)
 
 
+def _configure_hardware_trigger(cam: Any, want_ip: str, trigger_source: int, MV_OK: int) -> None:
+    """配置硬件触发：TriggerSelector + TriggerMode + TriggerSource + TriggerActivation + TriggerDelay。"""
+    # TriggerSelector = FrameStart（兼容多种型号）
+    for sel_name in ("FrameStart", "AcquisitionStart"):
+        if cam.MV_CC_SetEnumValueByString("TriggerSelector", sel_name) == MV_OK:
+            logging.info("%s: TriggerSelector=%s", want_ip, sel_name)
+            break
+    else:
+        if cam.MV_CC_SetEnumValue("TriggerSelector", 0) != MV_OK:
+            logging.warning("%s: TriggerSelector 设置失败（使用相机默认值）", want_ip)
+
+    r = cam.MV_CC_SetEnumValue("TriggerMode", MV_TRIGGER_MODE_ON)
+    if r != MV_OK:
+        logging.warning("%s: Set TriggerMode=ON 失败 0x%x", want_ip, r)
+
+    r = cam.MV_CC_SetEnumValue("TriggerSource", int(trigger_source))
+    if r != MV_OK:
+        logging.warning("%s: Set TriggerSource=%s 失败 0x%x", want_ip, trigger_source, r)
+
+    # TriggerActivation = RisingEdge
+    for act_name in ("RisingEdge", "Rising Edge"):
+        if cam.MV_CC_SetEnumValueByString("TriggerActivation", act_name) == MV_OK:
+            logging.info("%s: TriggerActivation=%s", want_ip, act_name)
+            break
+    else:
+        if cam.MV_CC_SetEnumValue("TriggerActivation", 0) != MV_OK:
+            logging.warning("%s: TriggerActivation 设置失败（使用相机默认值）", want_ip)
+
+    # TriggerDelay = 0
+    if cam.MV_CC_SetFloatValue("TriggerDelay", 0.0) != MV_OK:
+        cam.MV_CC_SetIntValue("TriggerDelay", 0)
+
+
+def _configure_gige_streaming(cam: Any, want_ip: str, MV_OK: int, gev_scpd: int = 8000) -> None:
+    """配置 GigE 传输优化：最优包大小、丢包重传、包间延迟。"""
+    pkt = cam.MV_CC_GetOptimalPacketSize()
+    if pkt > 0:
+        r = cam.MV_CC_SetIntValue("GevSCPSPacketSize", pkt)
+        if r != MV_OK:
+            logging.warning("%s: Set GevSCPSPacketSize 失败 0x%x", want_ip, r)
+    else:
+        logging.warning("%s: GetOptimalPacketSize 无效: %s", want_ip, pkt)
+
+    # 开启 GigE 丢包重传（对标 C++: MV_GIGE_SetResend(handle, 1, 100, 50)）
+    if hasattr(cam, "MV_GIGE_SetResend"):
+        r = cam.MV_GIGE_SetResend(1, 100, 50)
+        if r != MV_OK:
+            logging.warning("%s: MV_GIGE_SetResend 失败 0x%x", want_ip, r)
+        else:
+            logging.info("%s: GigE 丢包重传已开启", want_ip)
+
+    # GevSCPD（包间延迟）：4 相机共用链路时避免碰撞
+    r = cam.MV_CC_SetIntValue("GevSCPD", gev_scpd)
+    if r != MV_OK:
+        logging.warning("%s: Set GevSCPD=%s 失败 0x%x（非致命）", want_ip, gev_scpd, r)
+    else:
+        logging.info("%s: GevSCPD=%s", want_ip, gev_scpd)
+
+
+def _clear_stale_frames(cam: Any, MV_FRAME_OUT: Any, MV_OK: int, want_ip: str) -> int:
+    """启动取流后清除缓冲区中的残留帧（对标 C++ 500ms 清除逻辑）。"""
+    cleared = 0
+    deadline = time.monotonic() + 0.5
+    while time.monotonic() < deadline:
+        tmp = MV_FRAME_OUT()
+        _zero_frame_out(tmp)
+        if cam.MV_CC_GetImageBuffer(tmp, 10) == MV_OK:
+            cam.MV_CC_FreeImageBuffer(tmp)
+            cleared += 1
+        else:
+            break
+    if cleared > 0:
+        logging.info("%s: 已清除 %s 帧残留缓冲", want_ip, cleared)
+    return cleared
+
+
 def _open_cameras_by_ip(
     target_ips: List[str],
     MvCamera: Any,
     MV_CC_DEVICE_INFO: Any,
     MV_CC_DEVICE_INFO_LIST: Any,
+    MV_FRAME_OUT: Any,
     MV_GIGE_DEVICE: int,
     MV_USB_DEVICE: int,
     MV_OK: int,
@@ -213,6 +286,7 @@ def _open_cameras_by_ip(
     image_node_num: int,
     trigger_source: int,
     exposure_us: float,
+    gev_scpd: int,
 ) -> List[Tuple[Any, str, Any]]:
     """
     枚举设备，按 GigE 当前 IP 匹配 target_ips（顺序与 target_ips 一致）。
@@ -257,21 +331,12 @@ def _open_cameras_by_ip(
                     f"{_mvs_open_device_hint(ret)}"
                 )
 
+            # GigE 传输优化（包大小、重传、包间延迟）
             if int(info.nTLayerType) == int(MV_GIGE_DEVICE):
-                pkt = cam.MV_CC_GetOptimalPacketSize()
-                if pkt > 0:
-                    r2 = cam.MV_CC_SetIntValue("GevSCPSPacketSize", pkt)
-                    if r2 != MV_OK:
-                        logging.warning("%s: Set GevSCPSPacketSize 失败 0x%x", want_ip, r2)
-                else:
-                    logging.warning("%s: GetOptimalPacketSize 无效: %s", want_ip, pkt)
+                _configure_gige_streaming(cam, want_ip, MV_OK, gev_scpd)
 
-            r3 = cam.MV_CC_SetEnumValue("TriggerMode", MV_TRIGGER_MODE_ON)
-            if r3 != MV_OK:
-                logging.warning("%s: Set TriggerMode=ON 失败 0x%x", want_ip, r3)
-            r4 = cam.MV_CC_SetEnumValue("TriggerSource", int(trigger_source))
-            if r4 != MV_OK:
-                logging.warning("%s: Set TriggerSource=%s 失败 0x%x", want_ip, trigger_source, r4)
+            # 硬件触发全套配置
+            _configure_hardware_trigger(cam, want_ip, trigger_source, MV_OK)
 
             if float(exposure_us) > 0:
                 ra = cam.MV_CC_SetEnumValue("ExposureAuto", 0)
@@ -297,6 +362,8 @@ def _open_cameras_by_ip(
                 cam.MV_CC_CloseDevice()
                 cam.MV_CC_DestroyHandle()
                 raise RuntimeError(f"{want_ip}: MV_CC_StartGrabbing 0x{r6:x}")
+
+            _clear_stale_frames(cam, MV_FRAME_OUT, MV_OK, want_ip)
 
             opened.append((cam, want_ip, info))
             logging.info(
@@ -386,7 +453,8 @@ def _grab_worker(
     MV_FRAME_OUT: Any,
     MV_OK: int,
     grab_timeout_ms: int,
-    ts_queues: TriggerTimestampQueues,
+    trigger_query: RealtimeTriggerQuery,
+    exposure_compensation_us: int,
     out_dir: Path,
     stop_event: threading.Event,
     stats: Dict[str, Any],
@@ -406,6 +474,11 @@ def _grab_worker(
             continue
 
         try:
+            current_trigger = trigger_query.get_current_trigger()
+            if current_trigger == 0:
+                stats["frames_skipped_no_trigger"] = int(stats.get("frames_skipped_no_trigger", 0)) + 1
+                continue
+
             fi = st.stFrameInfo
             w, h = int(fi.nWidth), int(fi.nHeight)
             plen = int(fi.nFrameLen)
@@ -415,10 +488,7 @@ def _grab_worker(
 
             raw_bytes = string_at(st.pBufAddr, plen)
 
-            board_ts = ts_queues.pop_for_cam(cam_index)
-            aligned = board_ts is not None
-            if not aligned:
-                stats["frames_without_trigger"] = int(stats.get("frames_without_trigger", 0)) + 1
+            final_timestamp = current_trigger + exposure_compensation_us
 
             pt = int(fi.enPixelType)
             media = _persist_frame_files(
@@ -439,8 +509,8 @@ def _grab_worker(
                 cam_index=cam_index,
                 camera_ip=camera_ip,
                 frame_index=frame_counter,
-                board_timestamp_us=board_ts,
-                aligned=aligned,
+                board_timestamp_us=final_timestamp,
+                exposure_compensation_us=exposure_compensation_us,
                 sdk_frame_num=int(fi.nFrameNum),
                 sdk_host_timestamp=int(fi.nHostTimeStamp),
                 sdk_trigger_index=int(fi.nTriggerIndex),
@@ -518,7 +588,7 @@ def main() -> int:
     )
     parser.add_argument("--output", default="captures", help="输出根目录（其下创建时间戳子目录）")
     parser.add_argument("--grab-timeout-ms", type=int, default=500, help="每帧 GetImageBuffer 超时(ms)")
-    parser.add_argument("--image-node-num", type=int, default=30, help="SDK 图像缓存节点数")
+    parser.add_argument("--image-node-num", type=int, default=1, help="SDK 图像缓存节点数（默认 1，最小化延迟）")
     parser.add_argument(
         "--image-format",
         choices=("jpg", "raw", "both"),
@@ -544,16 +614,10 @@ def main() -> int:
         help="曝光时间（微秒），设置前会关闭自动曝光 ExposureAuto；设为 0 表示不修改相机曝光",
     )
     parser.add_argument(
-        "--trigger-queue-warn-depth",
+        "--gev-scpd",
         type=int,
-        default=64,
-        help="单路触发待对齐队列超过该深度时记录告警",
-    )
-    parser.add_argument(
-        "--trigger-queue-warn-interval",
-        type=float,
-        default=5.0,
-        help="同一路相机队列深度告警的最小间隔（秒），避免日志刷屏",
+        default=8000,
+        help="GigE 包间延迟（GevSCPD，GenICam ticks ~8ns/tick）；多相机共用链路时避免碰撞",
     )
     args = parser.parse_args()
 
@@ -600,22 +664,20 @@ def main() -> int:
     meta_fp = open(meta_path, "a", encoding="utf-8")
     meta_lock = threading.Lock()
 
-    ts_queues = TriggerTimestampQueues(
-        4,
-        queue_warn_depth=args.trigger_queue_warn_depth,
-        queue_warn_interval_s=args.trigger_queue_warn_interval,
-    )
+    trigger_query = RealtimeTriggerQuery()
 
     def on_trigger(ev: TriggerEvent) -> None:
-        ts_queues.on_trigger_event(ev)
+        trigger_query.on_trigger_event(ev)
 
     trig_proc = get_trigger_processor()
     trig_proc.add_callback(on_trigger)
 
+    exposure_compensation_us = int(float(args.exposure_us) / 2.0) if args.exposure_us > 0 else 2500
+
     stop_event = threading.Event()
     stats: Dict[str, Any] = {
         "frames_saved": 0,
-        "frames_without_trigger": 0,
+        "frames_skipped_no_trigger": 0,
     }
 
     threads: List[threading.Thread] = []
@@ -650,6 +712,7 @@ def main() -> int:
             MvCamera,
             MV_CC_DEVICE_INFO,
             MV_CC_DEVICE_INFO_LIST,
+            MV_FRAME_OUT,
             MV_GIGE_DEVICE,
             MV_USB_DEVICE,
             MV_OK,
@@ -657,6 +720,7 @@ def main() -> int:
             args.image_node_num,
             args.trigger_source,
             float(args.exposure_us),
+            args.gev_scpd,
         )
 
         for idx, (cam, ip, _info) in enumerate(opened):
@@ -670,7 +734,8 @@ def main() -> int:
                     MV_FRAME_OUT,
                     MV_OK,
                     args.grab_timeout_ms,
-                    ts_queues,
+                    trigger_query,
+                    exposure_compensation_us,
                     out_dir,
                     stop_event,
                     stats,
@@ -713,24 +778,28 @@ def main() -> int:
         except ValueError:
             pass
 
-        # 摘要写入 run 目录
         summary = {
             "camera_ips": camera_ips,
             "sync_board": f"{args.sync_ip}:{args.sync_port}",
             "sync_transport": "udp_net_manager",
-            "sync_note": "时间/触发同步仅网口 infinite_sense_core.NetManager；未使用串口 UsbManager；相机取流为海康 GigE SDK",
+            "sync_mode": "realtime_trigger_query",
+            "sync_note": "全局最新触发时间戳（对标 C++ RealtimeTriggerQuery）；"
+                         "时间/触发同步仅网口 infinite_sense_core.NetManager；相机取流为海康 GigE SDK",
+            "exposure_compensation_us": exposure_compensation_us,
             "frames_saved": stats.get("frames_saved", 0),
-            "frames_without_trigger": stats.get("frames_without_trigger", 0),
-            "queue_max_depth_per_cam": ts_queues.max_depth_seen,
+            "frames_skipped_no_trigger": stats.get("frames_skipped_no_trigger", 0),
+            "trigger_accepted": trigger_query.trigger_count,
+            "trigger_rejected": trigger_query.rejected_count,
         }
         (out_dir / "summary.json").write_text(
             json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8"
         )
         logging.info(
-            "已保存 summary.json；帧=%s 无触发对齐=%s 队列最大深度=%s",
+            "已保存 summary.json；帧=%s 无触发跳过=%s 触发接受/拒绝=%s/%s",
             summary["frames_saved"],
-            summary["frames_without_trigger"],
-            summary["queue_max_depth_per_cam"],
+            summary["frames_skipped_no_trigger"],
+            summary["trigger_accepted"],
+            summary["trigger_rejected"],
         )
 
     return return_code
