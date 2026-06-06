@@ -42,6 +42,7 @@
 #include <chrono>
 #include <atomic>
 #include <mutex>
+#include <limits>
 
 using namespace infinite_sense;
 
@@ -238,6 +239,39 @@ bool BuildDeviceOrderByUserId(MV_CC_DEVICE_INFO_LIST& list, const std::vector<st
   return true;
 }
 
+uint64_t BuildGigeIpSortKey(const MV_CC_DEVICE_INFO* info, unsigned int fallback_index) {
+  if (!info || info->nTLayerType != MV_GIGE_DEVICE) {
+    return (static_cast<uint64_t>(1) << 63) | static_cast<uint64_t>(fallback_index);
+  }
+  const uint32_t raw_ip = info->SpecialInfo.stGigEInfo.nCurrentIp;
+  const uint32_t ip1 = (raw_ip & 0xff000000) >> 24;
+  const uint32_t ip2 = (raw_ip & 0x00ff0000) >> 16;
+  const uint32_t ip3 = (raw_ip & 0x0000ff00) >> 8;
+  const uint32_t ip4 = (raw_ip & 0x000000ff);
+  const uint32_t ip_key = (ip1 << 24) | (ip2 << 16) | (ip3 << 8) | ip4;
+  return static_cast<uint64_t>(ip_key);
+}
+
+void BuildDeviceOrderByIp(MV_CC_DEVICE_INFO_LIST& list, std::vector<unsigned int>* indices) {
+  indices->clear();
+  std::vector<std::pair<uint64_t, unsigned int>> keyed;
+  keyed.reserve(list.nDeviceNum);
+  for (unsigned int i = 0; i < list.nDeviceNum; ++i) {
+    MV_CC_DEVICE_INFO* info = list.pDeviceInfo[i];
+    const uint64_t key = BuildGigeIpSortKey(info, i);
+    keyed.emplace_back(key, i);
+  }
+  std::sort(keyed.begin(), keyed.end(),
+            [](const std::pair<uint64_t, unsigned int>& a,
+               const std::pair<uint64_t, unsigned int>& b) {
+              if (a.first != b.first) return a.first < b.first;
+              return a.second < b.second;
+            });
+  for (const auto& kv : keyed) {
+    indices->push_back(kv.second);
+  }
+}
+
 }  // namespace
 
 
@@ -381,6 +415,16 @@ bool PrintDeviceInfo(const MV_CC_DEVICE_INFO *info) {
   return true;
 }
 
+std::string GetDeviceIpString(const MV_CC_DEVICE_INFO* info) {
+  if (!info || info->nTLayerType != MV_GIGE_DEVICE) return {};
+  const unsigned int n_ip1 = ((info->SpecialInfo.stGigEInfo.nCurrentIp & 0xff000000) >> 24);
+  const unsigned int n_ip2 = ((info->SpecialInfo.stGigEInfo.nCurrentIp & 0x00ff0000) >> 16);
+  const unsigned int n_ip3 = ((info->SpecialInfo.stGigEInfo.nCurrentIp & 0x0000ff00) >> 8);
+  const unsigned int n_ip4 = (info->SpecialInfo.stGigEInfo.nCurrentIp & 0x000000ff);
+  return std::to_string(n_ip1) + "." + std::to_string(n_ip2) + "." +
+         std::to_string(n_ip3) + "." + std::to_string(n_ip4);
+}
+
 
 
 MvCam::~MvCam() {
@@ -399,7 +443,10 @@ std::vector<std::string> MvCam::ScanCameraNames() {
   }
 
   if (st_device_list.nDeviceNum > 0) {
-    for (size_t i = 0; i < st_device_list.nDeviceNum; i++) {
+    std::vector<unsigned int> indices;
+    BuildDeviceOrderByIp(st_device_list, &indices);
+    for (size_t k = 0; k < indices.size(); ++k) {
+      const unsigned int i = indices[k];
       MV_CC_DEVICE_INFO *p_device_info = st_device_list.pDeviceInfo[i];
       if (nullptr == p_device_info) continue;
 
@@ -427,7 +474,7 @@ std::vector<std::string> MvCam::ScanCameraNames() {
       if (n_ret == MV_OK && strlen(pst_value.chCurValue) > 0) {
         camera_name = std::string(pst_value.chCurValue);
       } else {
-        camera_name = "cam_" + std::to_string(i + 1);
+        camera_name = "cam_" + std::to_string(k + 1);
       }
       names.push_back(camera_name);
 
@@ -455,9 +502,7 @@ bool MvCam::Initialization() {
       return false;
     }
   } else {
-    for (unsigned int i = 0; i < st_device_list.nDeviceNum; ++i) {
-      indices.push_back(i);
-    }
+    BuildDeviceOrderByIp(st_device_list, &indices);
   }
 
   if (expect_camera_count_ > 0 &&
@@ -479,6 +524,7 @@ bool MvCam::Initialization() {
   {
     std::lock_guard<std::mutex> lock(names_mutex_);
     camera_names_.clear();
+    camera_ips_.clear();
   }
   {
     std::lock_guard<std::mutex> lock(stats_mutex_);
@@ -522,6 +568,7 @@ bool MvCam::Initialization() {
     {
       std::lock_guard<std::mutex> lock(names_mutex_);
       camera_names_.push_back(camera_name);
+      camera_ips_[camera_name] = GetDeviceIpString(pinfo);
     }
     {
       std::lock_guard<std::mutex> lock(stats_mutex_);
@@ -569,6 +616,7 @@ bool MvCam::Initialization() {
       rets_.clear();
       std::lock_guard<std::mutex> lk(names_mutex_);
       camera_names_.clear();
+      camera_ips_.clear();
       return false;
     }
   }
@@ -579,6 +627,13 @@ bool MvCam::Initialization() {
 std::vector<std::string> MvCam::GetCameraNames() const {
   std::lock_guard<std::mutex> lock(names_mutex_);
   return camera_names_;
+}
+
+std::string MvCam::GetCameraIp(const std::string& cam_name) const {
+  std::lock_guard<std::mutex> lock(names_mutex_);
+  auto it = camera_ips_.find(cam_name);
+  if (it == camera_ips_.end()) return {};
+  return it->second;
 }
 
 void MvCam::Stop() {

@@ -46,6 +46,7 @@ class MvCam final : public infinite_sense::Sensor {
 
   
   std::vector<std::string> GetCameraNames() const;
+  std::string GetCameraIp(const std::string& cam_name) const;
 
   
   void SetImageCallback(ImageCallback callback) {
@@ -92,6 +93,7 @@ class MvCam final : public infinite_sense::Sensor {
 
   
   mutable std::vector<std::string> camera_names_;
+  mutable std::map<std::string, std::string> camera_ips_;
   mutable std::mutex names_mutex_;
 
   

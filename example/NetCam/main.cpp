@@ -220,7 +220,9 @@ int main(int argc, char* argv[]) {
 
         {
           std::lock_guard<std::mutex> lk(state_mutex);
+          const std::string cam_ip = mv_cam->GetCameraIp(cam_name);
           meta_file << "{\"cam\":\"" << cam_name
+                    << "\",\"ip\":\"" << cam_ip
                     << "\",\"frame\":" << seq
                     << ",\"timestamp_us\":" << cam_data.time_stamp_us
                     << "}\n";
